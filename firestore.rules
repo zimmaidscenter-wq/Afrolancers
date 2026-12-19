@@ -1,0 +1,1439 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isActiveVerifiedUser() {
+      return isVerifiedUser() && isNotSuspended();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'zimmaidscentre@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 100));
+    }
+
+    function isSafeHttpUrl(val) {
+      return val is string && (val == '' || val.matches('^https?://.*'));
+    }
+
+    function isNotSuspended() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.suspended != true;
+    }
+
+    function isCompletedProjectReview(refId, reviewerId, targetId) {
+      return exists(/databases/$(database)/documents/projects/$(refId)) &&
+        get(/databases/$(database)/documents/projects/$(refId)).data.status == 'completed' &&
+        (
+          (get(/databases/$(database)/documents/projects/$(refId)).data.clientId == reviewerId &&
+           get(/databases/$(database)/documents/projects/$(refId)).data.freelancerId == targetId) ||
+          (get(/databases/$(database)/documents/projects/$(refId)).data.freelancerId == reviewerId &&
+           get(/databases/$(database)/documents/projects/$(refId)).data.clientId == targetId)
+        );
+    }
+
+    function isCompletedOrderReview(refId, reviewerId, targetId) {
+      return exists(/databases/$(database)/documents/serviceOrders/$(refId)) &&
+        get(/databases/$(database)/documents/serviceOrders/$(refId)).data.status == 'completed' &&
+        (
+          (get(/databases/$(database)/documents/serviceOrders/$(refId)).data.buyerId == reviewerId &&
+           get(/databases/$(database)/documents/serviceOrders/$(refId)).data.sellerId == targetId) ||
+          (get(/databases/$(database)/documents/serviceOrders/$(refId)).data.sellerId == reviewerId &&
+           get(/databases/$(database)/documents/serviceOrders/$(refId)).data.buyerId == targetId)
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'fullName', 'username', 'accountType',
+        'role', 'verified', 'suspended', 'aiCredits', 'termsAccepted',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'email', 'fullName', 'username', 'phone', 'country', 'city',
+        'accountType', 'role', 'avatarUrl', 'verified', 'suspended',
+        'twoFactorEnabled', 'aiCredits', 'proposalTokens',
+        'lastMonthlyTokenGrantAt', 'lastRefundProposalId',
+        'premiumVerificationPaid', 'corporatePackageId',
+        'subscriptionPlanId', 'subscriptionStatus', 'notificationPrefs',
+        'termsAccepted', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      isBoundedStr(data.email, 3, 200) &&
+      isBoundedStr(data.fullName, 1, 120) &&
+      isBoundedStr(data.username, 2, 60) &&
+      (!('phone' in data) || isBoundedStr(data.phone, 0, 40)) &&
+      (!('country' in data) || isBoundedStr(data.country, 0, 80)) &&
+      (!('city' in data) || isBoundedStr(data.city, 0, 80)) &&
+      (!('avatarUrl' in data) || isBoundedStr(data.avatarUrl, 0, 500)) &&
+      (!('twoFactorEnabled' in data) || data.twoFactorEnabled is bool) &&
+      (!('proposalTokens' in data) || (data.proposalTokens is number && data.proposalTokens >= 0 && data.proposalTokens <= 1000000)) &&
+      (!('lastMonthlyTokenGrantAt' in data) || data.lastMonthlyTokenGrantAt is timestamp) &&
+      (!('lastRefundProposalId' in data) || isBoundedStr(data.lastRefundProposalId, 0, 128)) &&
+      (!('premiumVerificationPaid' in data) || data.premiumVerificationPaid is bool) &&
+      (!('corporatePackageId' in data) || isBoundedStr(data.corporatePackageId, 0, 64)) &&
+      (!('subscriptionPlanId' in data) || isBoundedStr(data.subscriptionPlanId, 0, 64)) &&
+      (!('subscriptionStatus' in data) || data.subscriptionStatus in ['active', 'trial', 'cancelled', 'expired']) &&
+      (!('notificationPrefs' in data) || data.notificationPrefs is map) &&
+      data.accountType in ['freelancer', 'client', 'company', 'admin'] &&
+      data.role in ['user', 'super_admin', 'finance_admin', 'support_admin', 'content_admin', 'moderator'] &&
+      data.verified is bool &&
+      data.suspended is bool &&
+      data.aiCredits is number && data.aiCredits >= 0 && data.aiCredits <= 1000000 &&
+      data.termsAccepted is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'accountType', 'displayName', 'username', 'country',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'accountType', 'displayName', 'username', 'headline', 'bio',
+        'avatarUrl', 'country', 'city', 'languages', 'skills', 'experienceYears',
+        'hourlyRate', 'currency', 'availabilityStatus', 'education',
+        'certifications', 'employmentHistory', 'portfolioItems', 'portfolioPromoted',
+        'companyWebsite', 'industry', 'verified', 'achievementTier',
+        'featured', 'ratingAvg', 'reviewCount', 'completedProjects',
+        'responseTimeHours', 'profileCompletion', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.accountType in ['freelancer', 'client', 'company'] &&
+      isBoundedStr(data.displayName, 1, 120) &&
+      isBoundedStr(data.username, 2, 60) &&
+      isBoundedStr(data.country, 1, 80) &&
+      (!('city' in data) || isBoundedStr(data.city, 0, 80)) &&
+      (!('headline' in data) || isBoundedStr(data.headline, 0, 160)) &&
+      (!('bio' in data) || isBoundedStr(data.bio, 0, 3000)) &&
+      (!('avatarUrl' in data) || isBoundedStr(data.avatarUrl, 0, 500)) &&
+      (!('languages' in data) || isStringList(data.languages, 10)) &&
+      (!('skills' in data) || isStringList(data.skills, 20)) &&
+      (!('experienceYears' in data) || (data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 80)) &&
+      (!('hourlyRate' in data) || (data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 50000)) &&
+      (!('currency' in data) || isBoundedStr(data.currency, 1, 10)) &&
+      (!('availabilityStatus' in data) || data.availabilityStatus in ['available', 'busy', 'unavailable']) &&
+      (!('education' in data) || isBoundedStr(data.education, 0, 1000)) &&
+      (!('certifications' in data) || (data.certifications is list && data.certifications.size() <= 10)) &&
+      (!('employmentHistory' in data) || (data.employmentHistory is list && data.employmentHistory.size() <= 10)) &&
+      (!('portfolioItems' in data) || (data.portfolioItems is list && data.portfolioItems.size() <= 12)) &&
+      (!('portfolioPromoted' in data) || data.portfolioPromoted is bool) &&
+      (!('companyWebsite' in data) || isBoundedStr(data.companyWebsite, 0, 300)) &&
+      (!('industry' in data) || isBoundedStr(data.industry, 0, 100)) &&
+      (!('verified' in data) || data.verified is bool) &&
+      (!('achievementTier' in data) || data.achievementTier in ['Standard', 'Rising Talent', 'Top Rated', 'Elite Pro']) &&
+      (!('featured' in data) || data.featured is bool) &&
+      (!('ratingAvg' in data) || (data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5)) &&
+      (!('reviewCount' in data) || (data.reviewCount is number && data.reviewCount >= 0)) &&
+      (!('completedProjects' in data) || (data.completedProjects is number && data.completedProjects >= 0)) &&
+      (!('responseTimeHours' in data) || (data.responseTimeHours is number && data.responseTimeHours >= 0)) &&
+      (!('profileCompletion' in data) || (data.profileCompletion is number && data.profileCompletion >= 0 && data.profileCompletion <= 100)) &&
+      data.status in ['published', 'hidden', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['name', 'slug', 'description', 'iconName', 'subcategories', 'active', 'sortOrder', 'createdAt', 'updatedAt']) &&
+      isBoundedStr(data.name, 2, 80) &&
+      isBoundedStr(data.slug, 2, 80) &&
+      (!('description' in data) || isBoundedStr(data.description, 0, 400)) &&
+      (!('iconName' in data) || isBoundedStr(data.iconName, 0, 40)) &&
+      (!('subcategories' in data) || isStringList(data.subcategories, 25)) &&
+      data.active is bool &&
+      data.sortOrder is number &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidJob(data) {
+      return data.keys().hasAll([
+        'clientId', 'clientName', 'title', 'category', 'description',
+        'jobType', 'budgetMin', 'budgetMax', 'currency', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'clientId', 'clientName', 'title', 'slug', 'category', 'subcategory',
+        'description', 'requiredSkills', 'experienceLevel', 'jobType',
+        'duration', 'locationType', 'country', 'city', 'budgetMin',
+        'budgetMax', 'currency', 'freelancersNeeded', 'deadline',
+        'featured', 'status', 'proposalCount', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.clientId) &&
+      isBoundedStr(data.clientName, 1, 120) &&
+      isBoundedStr(data.title, 4, 160) &&
+      (!('slug' in data) || isBoundedStr(data.slug, 1, 180)) &&
+      isBoundedStr(data.category, 2, 80) &&
+      (!('subcategory' in data) || isBoundedStr(data.subcategory, 0, 80)) &&
+      isBoundedStr(data.description, 10, 8000) &&
+      (!('requiredSkills' in data) || isStringList(data.requiredSkills, 15)) &&
+      (!('experienceLevel' in data) || data.experienceLevel in ['entry', 'intermediate', 'expert']) &&
+      data.jobType in ['fixed', 'hourly', 'contract'] &&
+      (!('duration' in data) || isBoundedStr(data.duration, 0, 60)) &&
+      (!('locationType' in data) || data.locationType in ['remote', 'onsite', 'hybrid']) &&
+      (!('country' in data) || isBoundedStr(data.country, 0, 80)) &&
+      (!('city' in data) || isBoundedStr(data.city, 0, 80)) &&
+      data.budgetMin is number && data.budgetMin >= 0 &&
+      data.budgetMax is number && data.budgetMax >= data.budgetMin &&
+      isBoundedStr(data.currency, 1, 10) &&
+      (!('freelancersNeeded' in data) || (data.freelancersNeeded is number && data.freelancersNeeded >= 1 && data.freelancersNeeded <= 100)) &&
+      (!('deadline' in data) || isBoundedStr(data.deadline, 0, 40)) &&
+      (!('featured' in data) || data.featured is bool) &&
+      data.status in ['draft', 'published', 'paused', 'closed', 'in_progress', 'completed'] &&
+      (!('proposalCount' in data) || (data.proposalCount is number && data.proposalCount >= 0)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProposal(data) {
+      return data.keys().hasAll([
+        'jobId', 'clientId', 'freelancerId', 'coverLetter',
+        'proposedAmount', 'currency', 'deliveryDays', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'jobId', 'jobTitle', 'clientId', 'freelancerId', 'freelancerName',
+        'freelancerHeadline', 'coverLetter', 'proposedAmount', 'currency',
+        'deliveryDays', 'sampleLinks', 'aiGenerated', 'tokenCost',
+        'invited', 'tokensRefunded', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.jobId) &&
+      (!('jobTitle' in data) || isBoundedStr(data.jobTitle, 0, 160)) &&
+      isValidId(data.clientId) &&
+      isValidId(data.freelancerId) &&
+      (!('freelancerName' in data) || isBoundedStr(data.freelancerName, 0, 120)) &&
+      (!('freelancerHeadline' in data) || isBoundedStr(data.freelancerHeadline, 0, 160)) &&
+      isBoundedStr(data.coverLetter, 10, 6000) &&
+      data.proposedAmount is number && data.proposedAmount > 0 &&
+      isBoundedStr(data.currency, 1, 10) &&
+      data.deliveryDays is number && data.deliveryDays >= 1 && data.deliveryDays <= 3650 &&
+      (!('sampleLinks' in data) || isStringList(data.sampleLinks, 5)) &&
+      (!('aiGenerated' in data) || data.aiGenerated is bool) &&
+      (!('tokenCost' in data) || (data.tokenCost is number && data.tokenCost >= 0 && data.tokenCost <= 25)) &&
+      (!('invited' in data) || data.invited is bool) &&
+      (!('tokensRefunded' in data) || data.tokensRefunded is bool) &&
+      data.status in ['submitted', 'viewed', 'shortlisted', 'interviewing', 'accepted', 'rejected', 'withdrawn'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'sellerId', 'sellerName', 'title', 'category', 'description',
+        'startingPrice', 'currency', 'deliveryDays', 'status',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sellerId', 'sellerName', 'title', 'slug', 'category', 'description',
+        'imageUrl', 'skills', 'tags', 'startingPrice', 'currency',
+        'deliveryDays', 'revisions', 'packages', 'faqs', 'featured', 'sponsored',
+        'ratingAvg', 'orderCount', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.sellerId) &&
+      isBoundedStr(data.sellerName, 1, 120) &&
+      isBoundedStr(data.title, 4, 160) &&
+      (!('slug' in data) || isBoundedStr(data.slug, 1, 180)) &&
+      isBoundedStr(data.category, 2, 80) &&
+      isBoundedStr(data.description, 10, 6000) &&
+      (!('imageUrl' in data) || isBoundedStr(data.imageUrl, 0, 500)) &&
+      (!('skills' in data) || isStringList(data.skills, 12)) &&
+      (!('tags' in data) || isStringList(data.tags, 10)) &&
+      data.startingPrice is number && data.startingPrice >= 1 &&
+      isBoundedStr(data.currency, 1, 10) &&
+      data.deliveryDays is number && data.deliveryDays >= 1 && data.deliveryDays <= 365 &&
+      (!('revisions' in data) || (data.revisions is number && data.revisions >= 0 && data.revisions <= 100)) &&
+      (!('packages' in data) || (data.packages is list && data.packages.size() <= 3)) &&
+      (!('faqs' in data) || (data.faqs is list && data.faqs.size() <= 8)) &&
+      (!('featured' in data) || data.featured is bool) &&
+      (!('sponsored' in data) || data.sponsored is bool) &&
+      (!('ratingAvg' in data) || (data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5)) &&
+      (!('orderCount' in data) || (data.orderCount is number && data.orderCount >= 0)) &&
+      data.status in ['published', 'paused', 'draft'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidServiceOrder(data) {
+      return data.keys().hasAll([
+        'serviceId', 'packageTier', 'sellerId', 'buyerId', 'amount',
+        'currency', 'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'serviceId', 'serviceTitle', 'packageTier', 'sellerId', 'sellerName',
+        'buyerId', 'buyerName', 'amount', 'platformFee', 'netSellerAmount',
+        'currency', 'requirements', 'deliverableNote', 'deliverableUrl',
+        'revisionNote', 'paymentProvider', 'paymentReference',
+        'paymentStatus', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.serviceId) &&
+      (!('serviceTitle' in data) || isBoundedStr(data.serviceTitle, 0, 160)) &&
+      data.packageTier in ['Basic', 'Standard', 'Premium'] &&
+      isValidId(data.sellerId) &&
+      (!('sellerName' in data) || isBoundedStr(data.sellerName, 0, 120)) &&
+      isValidId(data.buyerId) &&
+      data.sellerId != data.buyerId &&
+      (!('buyerName' in data) || isBoundedStr(data.buyerName, 0, 120)) &&
+      data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+      (!('platformFee' in data) || (data.platformFee is number && data.platformFee >= 0 && data.platformFee <= data.amount)) &&
+      (!('netSellerAmount' in data) || (data.netSellerAmount is number && data.netSellerAmount >= 0 && data.netSellerAmount <= data.amount)) &&
+      (!('platformFee' in data && 'netSellerAmount' in data) || math.abs((data.platformFee + data.netSellerAmount) - data.amount) < 0.01) &&
+      isBoundedStr(data.currency, 1, 10) &&
+      (!('requirements' in data) || isBoundedStr(data.requirements, 0, 3000)) &&
+      (!('deliverableNote' in data) || isBoundedStr(data.deliverableNote, 0, 3000)) &&
+      (!('deliverableUrl' in data) || (isBoundedStr(data.deliverableUrl, 0, 500) && isSafeHttpUrl(data.deliverableUrl))) &&
+      (!('revisionNote' in data) || isBoundedStr(data.revisionNote, 0, 2000)) &&
+      (!('paymentProvider' in data) || isBoundedStr(data.paymentProvider, 0, 40)) &&
+      (!('paymentReference' in data) || isBoundedStr(data.paymentReference, 0, 160)) &&
+      data.paymentStatus in ['pending_payment', 'paid', 'refunded'] &&
+      data.status in ['awaiting_payment', 'in_progress', 'delivered', 'revision_requested', 'completed', 'disputed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'title', 'clientId', 'freelancerId', 'budget', 'currency',
+        'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'jobId', 'proposalId', 'title', 'description', 'clientId', 'clientName',
+        'freelancerId', 'freelancerName', 'budget', 'currency', 'status',
+        'progressPercent', 'createdAt', 'updatedAt'
+      ]) &&
+      (!('jobId' in data) || isBoundedStr(data.jobId, 0, 128)) &&
+      (!('proposalId' in data) || isBoundedStr(data.proposalId, 0, 128)) &&
+      isBoundedStr(data.title, 2, 160) &&
+      (!('description' in data) || isBoundedStr(data.description, 0, 4000)) &&
+      isValidId(data.clientId) &&
+      (!('clientName' in data) || isBoundedStr(data.clientName, 0, 120)) &&
+      isValidId(data.freelancerId) &&
+      (!('freelancerName' in data) || isBoundedStr(data.freelancerName, 0, 120)) &&
+      data.budget is number && data.budget >= 0 &&
+      isBoundedStr(data.currency, 1, 10) &&
+      data.status in ['active', 'completed', 'disputed', 'cancelled'] &&
+      (!('progressPercent' in data) || (data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMilestone(data, projectId) {
+      return data.keys().hasAll(['projectId', 'title', 'amount', 'currency', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'projectId', 'title', 'description', 'amount', 'currency', 'dueDate',
+        'status', 'deliverableSummary', 'deliverableUrl', 'revisionFeedback',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.projectId == projectId &&
+      isBoundedStr(data.title, 2, 160) &&
+      (!('description' in data) || isBoundedStr(data.description, 0, 2000)) &&
+      data.amount is number && data.amount >= 0 &&
+      isBoundedStr(data.currency, 1, 10) &&
+      (!('dueDate' in data) || isBoundedStr(data.dueDate, 0, 40)) &&
+      data.status in ['pending', 'funded', 'in_progress', 'submitted', 'approved', 'released', 'disputed'] &&
+      (!('deliverableSummary' in data) || isBoundedStr(data.deliverableSummary, 0, 2000)) &&
+      (!('deliverableUrl' in data) || (isBoundedStr(data.deliverableUrl, 0, 500) && isSafeHttpUrl(data.deliverableUrl))) &&
+      (!('revisionFeedback' in data) || isBoundedStr(data.revisionFeedback, 0, 2000)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProjectTask(data, projectId) {
+      return data.keys().hasAll(['projectId', 'title', 'completed', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['projectId', 'title', 'assignedTo', 'priority', 'dueDate', 'completed', 'createdAt', 'updatedAt']) &&
+      data.projectId == projectId &&
+      isBoundedStr(data.title, 2, 200) &&
+      (!('assignedTo' in data) || isBoundedStr(data.assignedTo, 0, 128)) &&
+      (!('priority' in data) || data.priority in ['low', 'medium', 'high']) &&
+      (!('dueDate' in data) || isBoundedStr(data.dueDate, 0, 40)) &&
+      data.completed is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['participantA', 'participantB', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly([
+        'participantA', 'participantAName', 'participantB', 'participantBName',
+        'projectId', 'lastMessage', 'lastSenderId', 'reported',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.participantA) &&
+      isValidId(data.participantB) &&
+      (!('participantAName' in data) || isBoundedStr(data.participantAName, 0, 120)) &&
+      (!('participantBName' in data) || isBoundedStr(data.participantBName, 0, 120)) &&
+      (!('projectId' in data) || isBoundedStr(data.projectId, 0, 128)) &&
+      (!('lastMessage' in data) || isBoundedStr(data.lastMessage, 0, 500)) &&
+      (!('lastSenderId' in data) || isBoundedStr(data.lastSenderId, 0, 128)) &&
+      (!('reported' in data) || data.reported is bool) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['senderId', 'body', 'createdAt']) &&
+      data.keys().hasOnly(['senderId', 'senderName', 'body', 'translatedBody', 'attachmentName', 'attachmentUrl', 'createdAt']) &&
+      isValidId(data.senderId) &&
+      (!('senderName' in data) || isBoundedStr(data.senderName, 0, 120)) &&
+      isBoundedStr(data.body, 1, 4000) &&
+      (!('translatedBody' in data) || isBoundedStr(data.translatedBody, 0, 4000)) &&
+      (!('attachmentName' in data) || isBoundedStr(data.attachmentName, 0, 160)) &&
+      (!('attachmentUrl' in data) || (isBoundedStr(data.attachmentUrl, 0, 500) && isSafeHttpUrl(data.attachmentUrl))) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['targetUserId', 'reviewerId', 'referenceType', 'referenceId', 'overall', 'comment', 'createdAt']) &&
+      data.keys().hasOnly([
+        'targetUserId', 'reviewerId', 'reviewerName', 'referenceType', 'referenceId',
+        'communication', 'quality', 'professionalism', 'timeliness', 'overall',
+        'comment', 'sellerResponse', 'verified', 'flagged', 'createdAt'
+      ]) &&
+      isValidId(data.targetUserId) &&
+      isValidId(data.reviewerId) &&
+      (!('reviewerName' in data) || isBoundedStr(data.reviewerName, 0, 120)) &&
+      data.referenceType in ['project', 'service_order'] &&
+      isValidId(data.referenceId) &&
+      (!('communication' in data) || (data.communication is number && data.communication >= 1 && data.communication <= 5)) &&
+      (!('quality' in data) || (data.quality is number && data.quality >= 1 && data.quality <= 5)) &&
+      (!('professionalism' in data) || (data.professionalism is number && data.professionalism >= 1 && data.professionalism <= 5)) &&
+      (!('timeliness' in data) || (data.timeliness is number && data.timeliness >= 1 && data.timeliness <= 5)) &&
+      data.overall is number && data.overall >= 1 && data.overall <= 5 &&
+      isBoundedStr(data.comment, 4, 2000) &&
+      (!('sellerResponse' in data) || isBoundedStr(data.sellerResponse, 0, 2000)) &&
+      (!('verified' in data) || data.verified is bool) &&
+      (!('flagged' in data) || data.flagged is bool) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+        'userId', 'type', 'amount', 'currency', 'provider',
+        'idempotencyKey', 'status', 'invoiceNumber', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'counterpartyId', 'type', 'referenceId', 'amount',
+        'platformFee', 'netAmount', 'currency', 'provider', 'providerTxId',
+        'idempotencyKey', 'status', 'invoiceNumber', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.userId) &&
+      (!('counterpartyId' in data) || isBoundedStr(data.counterpartyId, 0, 128)) &&
+      data.type in ['milestone', 'service_order', 'subscription', 'featured_listing', 'ai_credits', 'proposal_tokens', 'corporate_package', 'verification_service', 'portfolio_promotion', 'withdrawal', 'refund', 'ad_campaign'] &&
+      (!(data.type in ['milestone', 'service_order']) || ('counterpartyId' in data && isValidId(data.counterpartyId) && data.counterpartyId != data.userId)) &&
+      (!('referenceId' in data) || isBoundedStr(data.referenceId, 0, 128)) &&
+      data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+      (!('platformFee' in data) || (data.platformFee is number && data.platformFee >= 0 && data.platformFee <= data.amount)) &&
+      (!('netAmount' in data) || (data.netAmount is number && data.netAmount >= 0 && data.netAmount <= data.amount)) &&
+      ((data.type in ['withdrawal', 'refund']) || !('platformFee' in data && 'netAmount' in data) || math.abs((data.platformFee + data.netAmount) - data.amount) < 0.01) &&
+      isBoundedStr(data.currency, 1, 10) &&
+      data.provider in ['paynow', 'paypal', 'stripe', 'paystack', 'flutterwave', 'dpo', 'adyen', 'dlocal', 'razorpay', 'xendit', 'airwallex', 'pesapal', 'pesepay'] &&
+      (!('providerTxId' in data) || isBoundedStr(data.providerTxId, 0, 200)) &&
+      isBoundedStr(data.idempotencyKey, 4, 128) &&
+      data.status in ['pending', 'verified', 'failed', 'refunded'] &&
+      isBoundedStr(data.invoiceNumber, 3, 64) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidWithdrawal(data) {
+      return data.keys().hasAll(['userId', 'amount', 'currency', 'method', 'accountDetails', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'userName', 'amount', 'currency', 'method', 'accountDetails', 'status', 'adminNote', 'createdAt', 'updatedAt']) &&
+      isValidId(data.userId) &&
+      (!('userName' in data) || isBoundedStr(data.userName, 0, 120)) &&
+      data.amount is number && data.amount >= 5 && data.amount <= 100000 &&
+      isBoundedStr(data.currency, 1, 10) &&
+      isBoundedStr(data.method, 2, 60) &&
+      isBoundedStr(data.accountDetails, 6, 300) &&
+      data.status in ['pending', 'approved', 'paid', 'rejected'] &&
+      (!('adminNote' in data) || isBoundedStr(data.adminNote, 0, 500)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'title', 'body', 'read', 'createdAt']) &&
+      data.keys().hasOnly(['userId', 'title', 'body', 'type', 'link', 'read', 'createdAt']) &&
+      isValidId(data.userId) &&
+      isBoundedStr(data.title, 1, 160) &&
+      isBoundedStr(data.body, 1, 500) &&
+      (!('type' in data) || isBoundedStr(data.type, 0, 40)) &&
+      (!('link' in data) || isBoundedStr(data.link, 0, 200)) &&
+      data.read is bool &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['userId', 'subject', 'category', 'priority', 'description', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['userId', 'userName', 'subject', 'category', 'priority', 'description', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+      isValidId(data.userId) &&
+      (!('userName' in data) || isBoundedStr(data.userName, 0, 120)) &&
+      isBoundedStr(data.subject, 3, 160) &&
+      isBoundedStr(data.category, 2, 60) &&
+      data.priority in ['low', 'medium', 'high', 'urgent'] &&
+      isBoundedStr(data.description, 5, 4000) &&
+      data.status in ['open', 'in_progress', 'awaiting_user', 'resolved', 'closed'] &&
+      (!('adminReply' in data) || isBoundedStr(data.adminReply, 0, 4000)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidDispute(data) {
+      return data.keys().hasAll(['referenceType', 'referenceId', 'openerId', 'respondentId', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['referenceType', 'referenceId', 'openerId', 'respondentId', 'reason', 'aiSummary', 'resolutionNote', 'status', 'createdAt', 'updatedAt']) &&
+      data.referenceType in ['project', 'service_order'] &&
+      isValidId(data.referenceId) &&
+      isValidId(data.openerId) &&
+      isValidId(data.respondentId) &&
+      isBoundedStr(data.reason, 5, 3000) &&
+      (!('aiSummary' in data) || isBoundedStr(data.aiSummary, 0, 4000)) &&
+      (!('resolutionNote' in data) || isBoundedStr(data.resolutionNote, 0, 2000)) &&
+      data.status in ['open', 'under_review', 'resolved', 'closed'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBlogPost(data) {
+      return data.keys().hasAll(['title', 'slug', 'category', 'content', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['title', 'slug', 'category', 'excerpt', 'content', 'imageUrl', 'authorName', 'tags', 'metaTitle', 'metaDescription', 'status', 'createdAt', 'updatedAt']) &&
+      isBoundedStr(data.title, 3, 160) &&
+      isBoundedStr(data.slug, 3, 180) &&
+      isBoundedStr(data.category, 2, 80) &&
+      (!('excerpt' in data) || isBoundedStr(data.excerpt, 0, 400)) &&
+      isBoundedStr(data.content, 10, 20000) &&
+      (!('imageUrl' in data) || isBoundedStr(data.imageUrl, 0, 500)) &&
+      (!('authorName' in data) || isBoundedStr(data.authorName, 0, 120)) &&
+      (!('tags' in data) || isStringList(data.tags, 10)) &&
+      (!('metaTitle' in data) || isBoundedStr(data.metaTitle, 0, 120)) &&
+      (!('metaDescription' in data) || isBoundedStr(data.metaDescription, 0, 240)) &&
+      data.status in ['draft', 'published', 'scheduled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdCampaign(data) {
+      return data.keys().hasAll(['title', 'advertiserName', 'placement', 'status', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['title', 'advertiserName', 'advertiserId', 'placement', 'targetUrl', 'bannerUrl', 'price', 'currency', 'impressions', 'clicks', 'status', 'createdAt', 'updatedAt']) &&
+      isBoundedStr(data.title, 2, 140) &&
+      isBoundedStr(data.advertiserName, 2, 120) &&
+      (!('advertiserId' in data) || isBoundedStr(data.advertiserId, 0, 128)) &&
+      data.placement in ['homepage_banner', 'marketplace_sidebar', 'category_spotlight'] &&
+      (!('targetUrl' in data) || (isBoundedStr(data.targetUrl, 0, 400) && isSafeHttpUrl(data.targetUrl))) &&
+      (!('bannerUrl' in data) || isBoundedStr(data.bannerUrl, 0, 500)) &&
+      (!('price' in data) || (data.price is number && data.price >= 0)) &&
+      (!('currency' in data) || isBoundedStr(data.currency, 0, 10)) &&
+      (!('impressions' in data) || (data.impressions is number && data.impressions >= 0)) &&
+      (!('clicks' in data) || (data.clicks is number && data.clicks >= 0)) &&
+      data.status in ['active', 'paused', 'ended'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCoupon(data) {
+      return data.keys().hasAll(['code', 'discountPercent', 'active', 'createdAt']) &&
+      data.keys().hasOnly(['code', 'discountPercent', 'active', 'maxUses', 'usedCount', 'expiresAt', 'createdAt']) &&
+      isBoundedStr(data.code, 2, 40) &&
+      data.discountPercent is number && data.discountPercent > 0 && data.discountPercent <= 100 &&
+      data.active is bool &&
+      (!('maxUses' in data) || (data.maxUses is number && data.maxUses >= 0)) &&
+      (!('usedCount' in data) || (data.usedCount is number && data.usedCount >= 0)) &&
+      (!('expiresAt' in data) || isBoundedStr(data.expiresAt, 0, 40)) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPlatformSetting(data, settingId) {
+      return data.keys().hasAll(['key', 'data', 'updatedAt']) &&
+      data.keys().hasOnly(['key', 'data', 'updatedAt']) &&
+      data.key == settingId &&
+      data.data is map &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSecurityEvent(data) {
+      return data.keys().hasAll(['userId', 'eventType', 'severity', 'detail', 'createdAt']) &&
+      data.keys().hasOnly(['userId', 'eventType', 'severity', 'detail', 'createdAt']) &&
+      isValidId(data.userId) &&
+      isBoundedStr(data.eventType, 2, 80) &&
+      data.severity in ['info', 'warning', 'high', 'critical'] &&
+      isBoundedStr(data.detail, 2, 1000) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidTokenTransaction(data) {
+      return data.keys().hasAll(['userId', 'creditType', 'action', 'delta', 'balanceAfter', 'note', 'createdAt']) &&
+      data.keys().hasOnly(['userId', 'creditType', 'action', 'delta', 'balanceAfter', 'referenceId', 'note', 'createdAt']) &&
+      isValidId(data.userId) &&
+      data.creditType in ['proposal_tokens', 'ai_credits'] &&
+      data.action in ['registration_bonus', 'monthly_allocation', 'job_application', 'job_refund', 'purchase', 'ai_usage', 'admin_grant', 'award'] &&
+      data.delta is number && data.delta >= -100000 && data.delta <= 100000 &&
+      data.balanceAfter is number && data.balanceAfter >= 0 && data.balanceAfter <= 1000000 &&
+      (!('referenceId' in data) || isBoundedStr(data.referenceId, 0, 128)) &&
+      isBoundedStr(data.note, 1, 300) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidJobInvitation(data) {
+      return data.keys().hasAll(['jobId', 'jobTitle', 'clientId', 'clientName', 'freelancerId', 'status', 'createdAt']) &&
+      data.keys().hasOnly(['jobId', 'jobTitle', 'clientId', 'clientName', 'freelancerId', 'freelancerName', 'status', 'createdAt']) &&
+      isValidId(data.jobId) &&
+      isBoundedStr(data.jobTitle, 1, 160) &&
+      isValidId(data.clientId) &&
+      isBoundedStr(data.clientName, 1, 120) &&
+      isValidId(data.freelancerId) &&
+      (!('freelancerName' in data) || isBoundedStr(data.freelancerName, 0, 120)) &&
+      data.status in ['pending', 'accepted', 'declined'] &&
+      data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+
+    // 1. Private User Accounts (Strict PII isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isSignedIn() && request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        request.auth.uid == userId &&
+        isValidUserAccount(incoming(), userId) &&
+        (incoming().accountType in ['freelancer', 'client', 'company'] || isAdmin()) &&
+        incoming().role == 'user' &&
+        incoming().verified == false &&
+        incoming().suspended == false &&
+        incoming().aiCredits <= 50 &&
+        (!('proposalTokens' in incoming()) || incoming().proposalTokens <= 50) &&
+        (!('lastMonthlyTokenGrantAt' in incoming()) || incoming().lastMonthlyTokenGrantAt == request.time) &&
+        (!('premiumVerificationPaid' in incoming()) || incoming().premiumVerificationPaid == false) &&
+        !('corporatePackageId' in incoming()) &&
+        !('lastRefundProposalId' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() && isValidUserAccount(incoming(), userId) && (
+        isAdmin() ||
+        (
+          request.auth.uid == userId &&
+          incoming().uid == existing().uid &&
+          incoming().accountType == existing().accountType &&
+          incoming().role == existing().role &&
+          incoming().verified == existing().verified &&
+          incoming().suspended == existing().suspended &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            // Action 1: Profile / Settings / AI Credits Spend
+            (
+              incoming().aiCredits <= existing().aiCredits &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName', 'username', 'phone', 'country', 'city',
+                'avatarUrl', 'twoFactorEnabled',
+                'notificationPrefs', 'aiCredits', 'updatedAt'
+              ])
+            ) ||
+            // Action 2: Proposal Token Spend (Job Application)
+            (
+              'proposalTokens' in incoming() &&
+              (
+                (!('proposalTokens' in existing()) && incoming().proposalTokens == 0) ||
+                ('proposalTokens' in existing() && incoming().proposalTokens <= existing().proposalTokens)
+              ) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['proposalTokens', 'updatedAt'])
+            ) ||
+            // Action 3: Monthly Freelancer Proposal Token Allocation (28+ days cooldown)
+            (
+              existing().accountType == 'freelancer' &&
+              'proposalTokens' in incoming() &&
+              'lastMonthlyTokenGrantAt' in incoming() &&
+              incoming().lastMonthlyTokenGrantAt == request.time &&
+              (!('lastMonthlyTokenGrantAt' in existing()) || existing().lastMonthlyTokenGrantAt <= request.time - duration.value(28, 'd')) &&
+              (
+                (!('proposalTokens' in existing()) && incoming().proposalTokens <= 250) ||
+                ('proposalTokens' in existing() && incoming().proposalTokens >= existing().proposalTokens && (incoming().proposalTokens - existing().proposalTokens) <= 250)
+              ) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['proposalTokens', 'lastMonthlyTokenGrantAt', 'updatedAt'])
+            ) ||
+            // Action 4: Atomic Proposal Token Refund Claim (Closed/Paused/Removed Job)
+            (
+              'proposalTokens' in incoming() &&
+              'lastRefundProposalId' in incoming() &&
+              isValidId(incoming().lastRefundProposalId) &&
+              (!('lastRefundProposalId' in existing()) || incoming().lastRefundProposalId != existing().lastRefundProposalId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['proposalTokens', 'lastRefundProposalId', 'updatedAt']) &&
+              exists(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)) &&
+              get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.freelancerId == request.auth.uid &&
+              get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.status != 'accepted' &&
+              (!('tokensRefunded' in get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data) ||
+                get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.tokensRefunded != true) &&
+              'tokenCost' in get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data &&
+              getAfter(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.tokensRefunded == true &&
+              (
+                (!('proposalTokens' in existing()) && incoming().proposalTokens == get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.tokenCost) ||
+                ('proposalTokens' in existing() && incoming().proposalTokens == existing().proposalTokens + get(/databases/$(database)/documents/proposals/$(incoming().lastRefundProposalId)).data.tokenCost)
+              )
+            )
+          )
+        )
+      );
+      allow delete: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == userId));
+    }
+
+    // 2. Admin RBAC Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // 3. Public Profiles (Zero PII)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId) && (
+        resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.uid == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.uid == request.auth.uid) ||
+        isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() &&
+        isValidPublicProfile(incoming(), userId) &&
+        (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            (!('featured' in incoming()) || incoming().featured == false) &&
+            (!('portfolioPromoted' in incoming()) || incoming().portfolioPromoted == false) &&
+            (!('verified' in incoming()) || incoming().verified == false) &&
+            (!('achievementTier' in incoming()) || incoming().achievementTier == 'Standard')
+          )
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() &&
+        isValidPublicProfile(incoming(), userId) && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().uid == existing().uid &&
+            incoming().accountType == existing().accountType &&
+            incoming().verified == existing().verified &&
+            incoming().achievementTier == existing().achievementTier &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'username', 'headline', 'bio',
+              'avatarUrl', 'country', 'city', 'languages', 'skills',
+              'experienceYears', 'hourlyRate', 'currency', 'availabilityStatus',
+              'education', 'certifications', 'employmentHistory', 'portfolioItems',
+              'companyWebsite', 'industry',
+              'profileCompletion', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 4. Categories
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // 5. Jobs
+    match /jobs/{jobId} {
+      allow get: if isValidId(jobId) && (
+        resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.clientId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.clientId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isValidId(jobId) && isVerifiedUser() &&
+        isValidJob(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            incoming().clientId == request.auth.uid &&
+            (!('featured' in incoming()) || incoming().featured == false) &&
+            isNotSuspended() &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['client', 'company']
+          )
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(jobId) && isVerifiedUser() && isValidJob(incoming()) && (
+        isAdmin() ||
+        (
+          existing().clientId == request.auth.uid &&
+          existing().status != 'completed' &&
+          incoming().clientId == existing().clientId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'slug', 'category', 'subcategory', 'description',
+            'requiredSkills', 'experienceLevel', 'jobType', 'duration',
+            'locationType', 'country', 'city', 'budgetMin', 'budgetMax',
+            'currency', 'freelancersNeeded', 'deadline',
+            'status', 'proposalCount', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(jobId) && (isAdmin() || (isVerifiedUser() && existing().clientId == request.auth.uid));
+    }
+
+    // 6. Proposals
+    match /proposals/{proposalId} {
+      allow get: if isValidId(proposalId) && isSignedIn() && (
+        resource.data.freelancerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.freelancerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(proposalId) && isVerifiedUser() &&
+        isValidProposal(incoming()) &&
+        incoming().freelancerId == request.auth.uid &&
+        incoming().freelancerId != incoming().clientId &&
+        (
+          isAdmin() ||
+          (
+            isNotSuspended() &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'freelancer'
+          )
+        ) &&
+        incoming().status == 'submitted' &&
+        (!('tokensRefunded' in incoming()) || incoming().tokensRefunded == false) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/jobs/$(incoming().jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.clientId == incoming().clientId &&
+        get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'published' &&
+        (
+          !('tokenCost' in incoming()) ||
+          (incoming().tokenCost == 0 && 'invited' in incoming() && incoming().invited == true) ||
+          (
+            incoming().tokenCost > 0 &&
+            'proposalTokens' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data &&
+            getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.proposalTokens ==
+              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.proposalTokens - incoming().tokenCost
+          )
+        );
+      allow update: if isValidId(proposalId) && isVerifiedUser() && isValidProposal(incoming()) && (
+        isAdmin() ||
+        (
+          existing().freelancerId == request.auth.uid &&
+          existing().status in ['submitted', 'viewed'] &&
+          incoming().freelancerId == existing().freelancerId &&
+          incoming().clientId == existing().clientId &&
+          incoming().jobId == existing().jobId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().status == 'withdrawn' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        ) ||
+        (
+          existing().freelancerId == request.auth.uid &&
+          existing().status != 'accepted' &&
+          (!('tokensRefunded' in existing()) || existing().tokensRefunded != true) &&
+          incoming().freelancerId == existing().freelancerId &&
+          incoming().clientId == existing().clientId &&
+          incoming().jobId == existing().jobId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().tokensRefunded == true &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['tokensRefunded', 'updatedAt']) &&
+          (!exists(/databases/$(database)/documents/jobs/$(existing().jobId)) ||
+            get(/databases/$(database)/documents/jobs/$(existing().jobId)).data.status in ['closed', 'paused'])
+        ) ||
+        (
+          existing().clientId == request.auth.uid &&
+          existing().status != 'withdrawn' &&
+          incoming().freelancerId == existing().freelancerId &&
+          incoming().clientId == existing().clientId &&
+          incoming().jobId == existing().jobId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().status in ['viewed', 'shortlisted', 'interviewing', 'accepted', 'rejected'] &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(proposalId) && isAdmin();
+    }
+
+    // 7. Services (Gigs)
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (
+        resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.sellerId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.sellerId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isValidId(serviceId) && isVerifiedUser() &&
+        isValidService(incoming()) &&
+        (
+          isAdmin() ||
+          (
+            incoming().sellerId == request.auth.uid &&
+            (!('featured' in incoming()) || incoming().featured == false) &&
+            (!('sponsored' in incoming()) || incoming().sponsored == false) &&
+            isNotSuspended() &&
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'freelancer'
+          )
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(serviceId) && isVerifiedUser() && isValidService(incoming()) && (
+        isAdmin() ||
+        (
+          existing().sellerId == request.auth.uid &&
+          incoming().sellerId == existing().sellerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'slug', 'category', 'description', 'imageUrl', 'skills',
+            'tags', 'startingPrice', 'currency', 'deliveryDays', 'revisions',
+            'packages', 'faqs', 'status', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(serviceId) && (isAdmin() || (isVerifiedUser() && existing().sellerId == request.auth.uid));
+    }
+
+    // 8. Service Orders
+    match /serviceOrders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(orderId) && isVerifiedUser() &&
+        isValidServiceOrder(incoming()) &&
+        (isAdmin() || isNotSuspended()) &&
+        incoming().buyerId == request.auth.uid &&
+        incoming().buyerId != incoming().sellerId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/services/$(incoming().serviceId)) &&
+        get(/databases/$(database)/documents/services/$(incoming().serviceId)).data.status == 'published' &&
+        get(/databases/$(database)/documents/services/$(incoming().serviceId)).data.sellerId == incoming().sellerId;
+      allow update: if isValidId(orderId) && isVerifiedUser() && isValidServiceOrder(incoming()) && (
+        isAdmin() ||
+        (
+          existing().sellerId == request.auth.uid &&
+          existing().status in ['in_progress', 'revision_requested'] &&
+          incoming().status in ['delivered', 'in_progress'] &&
+          incoming().buyerId == existing().buyerId &&
+          incoming().sellerId == existing().sellerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['deliverableNote', 'deliverableUrl', 'status', 'updatedAt'])
+        ) ||
+        (
+          existing().buyerId == request.auth.uid &&
+          existing().status != 'completed' &&
+          incoming().status in ['in_progress', 'revision_requested', 'completed', 'disputed', 'cancelled'] &&
+          incoming().buyerId == existing().buyerId &&
+          incoming().sellerId == existing().sellerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['revisionNote', 'status', 'paymentStatus', 'paymentReference', 'paymentProvider', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // 9. Projects & Master-Gated Subcollections
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isSignedIn() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(projectId) && isVerifiedUser() &&
+        isValidProject(incoming()) &&
+        (incoming().clientId == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isVerifiedUser() && isValidProject(incoming()) && (
+        isAdmin() ||
+        (
+          (existing().clientId == request.auth.uid || existing().freelancerId == request.auth.uid) &&
+          existing().status != 'completed' &&
+          incoming().clientId == existing().clientId &&
+          incoming().freelancerId == existing().freelancerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'progressPercent', 'description', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(projectId) && isAdmin();
+
+      // Master Gate on Milestones
+      match /milestones/{milestoneId} {
+        allow get, list: if isSignedIn() && (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+          get(/databases/$(database)/documents/projects/$(projectId)).data.freelancerId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isValidId(projectId) && isValidId(milestoneId) && isVerifiedUser() &&
+          isValidMilestone(incoming(), projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time && (
+            get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+            isAdmin()
+          );
+        allow update: if isValidId(projectId) && isValidId(milestoneId) && isVerifiedUser() &&
+          isValidMilestone(incoming(), projectId) && (
+            isAdmin() ||
+            (
+              get(/databases/$(database)/documents/projects/$(projectId)).data.freelancerId == request.auth.uid &&
+              existing().status in ['pending', 'funded', 'in_progress'] &&
+              incoming().status in ['in_progress', 'submitted'] &&
+              incoming().amount == existing().amount &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'deliverableSummary', 'deliverableUrl', 'updatedAt'])
+            ) ||
+            (
+              get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid &&
+              existing().status != 'released' &&
+              incoming().amount == existing().amount &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().updatedAt == request.time &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revisionFeedback', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(projectId) && isValidId(milestoneId) && isAdmin();
+      }
+
+      // Master Gate on Tasks
+      match /tasks/{taskId} {
+        allow get, list: if isSignedIn() && (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+          get(/databases/$(database)/documents/projects/$(projectId)).data.freelancerId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isValidId(projectId) && isValidId(taskId) && isVerifiedUser() &&
+          isValidProjectTask(incoming(), projectId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time && (
+            get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+            get(/databases/$(database)/documents/projects/$(projectId)).data.freelancerId == request.auth.uid ||
+            isAdmin()
+          );
+        allow update: if isValidId(projectId) && isValidId(taskId) && isVerifiedUser() &&
+          isValidProjectTask(incoming(), projectId) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+            get(/databases/$(database)/documents/projects/$(projectId)).data.freelancerId == request.auth.uid ||
+            isAdmin()
+          ) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'assignedTo', 'priority', 'dueDate', 'completed', 'updatedAt']);
+        allow delete: if isValidId(projectId) && isValidId(taskId) && (
+          isAdmin() ||
+          (isVerifiedUser() && get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid)
+        );
+      }
+    }
+
+    // 10. Conversations & Master-Gated Messages
+    match /conversations/{conversationId} {
+      allow get: if isValidId(conversationId) && isSignedIn() && (
+        resource.data.participantA == request.auth.uid ||
+        resource.data.participantB == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.participantA == request.auth.uid ||
+        resource.data.participantB == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(conversationId) && isVerifiedUser() &&
+        isValidConversation(incoming()) &&
+        (incoming().participantA == request.auth.uid || incoming().participantB == request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(conversationId) && isVerifiedUser() &&
+        isValidConversation(incoming()) && (
+          isAdmin() ||
+          (
+            (existing().participantA == request.auth.uid || existing().participantB == request.auth.uid) &&
+            incoming().participantA == existing().participantA &&
+            incoming().participantB == existing().participantB &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['lastMessage', 'lastSenderId', 'reported', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(conversationId) && isAdmin();
+
+      match /messages/{messageId} {
+        allow get, list: if isSignedIn() && (
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantA == request.auth.uid ||
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantB == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isValidId(conversationId) && isValidId(messageId) && isVerifiedUser() &&
+          isValidMessage(incoming()) &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time && (
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantA == request.auth.uid ||
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantB == request.auth.uid ||
+            isAdmin()
+          );
+        allow update: if isValidId(conversationId) && isValidId(messageId) && isAdmin();
+        allow delete: if isValidId(conversationId) && isValidId(messageId) && isAdmin();
+      }
+    }
+
+    // 11. Reviews
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isValidId(reviewId) && isVerifiedUser() &&
+        isValidReview(incoming()) &&
+        incoming().reviewerId == request.auth.uid &&
+        incoming().targetUserId != request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (
+          isAdmin() ||
+          (incoming().referenceType == 'project' && isCompletedProjectReview(incoming().referenceId, request.auth.uid, incoming().targetUserId)) ||
+          (incoming().referenceType == 'service_order' && isCompletedOrderReview(incoming().referenceId, request.auth.uid, incoming().targetUserId))
+        );
+      allow update: if isValidId(reviewId) && isVerifiedUser() && isValidReview(incoming()) && (
+        isAdmin() ||
+        (
+          existing().targetUserId == request.auth.uid &&
+          incoming().reviewerId == existing().reviewerId &&
+          incoming().targetUserId == existing().targetUserId &&
+          incoming().overall == existing().overall &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['sellerResponse', 'flagged'])
+        )
+      );
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // 12. Transactions
+    match /transactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.counterpartyId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.counterpartyId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(txId) && isActiveVerifiedUser() &&
+        isValidTransaction(incoming()) &&
+        (incoming().userId == request.auth.uid || isAdmin()) &&
+        (incoming().status == 'pending' || (isAdmin() && incoming().type in ['withdrawal', 'refund'] && incoming().status == 'verified')) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(txId) && isAdmin() && isValidTransaction(incoming()) &&
+        existing().status != 'refunded' &&
+        incoming().userId == existing().userId &&
+        incoming().type == existing().type &&
+        incoming().amount == existing().amount &&
+        incoming().currency == existing().currency &&
+        incoming().idempotencyKey == existing().idempotencyKey &&
+        incoming().platformFee == existing().platformFee &&
+        incoming().netAmount == existing().netAmount &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(txId) && isAdmin();
+    }
+
+    // 13. Withdrawals
+    match /withdrawals/{withdrawalId} {
+      allow get: if isValidId(withdrawalId) && isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(withdrawalId) && isActiveVerifiedUser() &&
+        isValidWithdrawal(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(withdrawalId) && isAdmin() && isValidWithdrawal(incoming()) &&
+        !(existing().status in ['paid', 'rejected']) &&
+        incoming().userId == existing().userId &&
+        incoming().amount == existing().amount &&
+        incoming().currency == existing().currency &&
+        incoming().accountDetails == existing().accountDetails &&
+        (incoming().status != 'paid' || ('adminNote' in incoming() && isBoundedStr(incoming().adminNote, 4, 500))) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(withdrawalId) && isAdmin();
+    }
+
+    // 14. Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(notificationId) && isVerifiedUser() &&
+        isValidNotification(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId) && isVerifiedUser() &&
+        isValidNotification(incoming()) && (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid &&
+            incoming().userId == existing().userId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+          )
+        );
+      allow delete: if isValidId(notificationId) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid)
+      );
+    }
+
+    // 15. Support Tickets
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(ticketId) && isVerifiedUser() &&
+        isValidSupportTicket(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId) && isVerifiedUser() && isValidSupportTicket(incoming()) && (
+        isAdmin() ||
+        (
+          existing().userId == request.auth.uid &&
+          existing().status != 'closed' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['description', 'status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(ticketId) && isAdmin();
+    }
+
+    // 16. Disputes
+    match /disputes/{disputeId} {
+      allow get: if isValidId(disputeId) && isSignedIn() && (
+        resource.data.openerId == request.auth.uid ||
+        resource.data.respondentId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.openerId == request.auth.uid ||
+        resource.data.respondentId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(disputeId) && isVerifiedUser() &&
+        isValidDispute(incoming()) &&
+        incoming().openerId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(disputeId) && isAdmin() && isValidDispute(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(disputeId) && isAdmin();
+    }
+
+    // 17. Blog Posts
+    match /blogPosts/{postId} {
+      allow get: if isValidId(postId) && (resource.data.status == 'published' || isAdmin());
+      allow list: if resource.data.status == 'published' || isAdmin();
+      allow create: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(postId) && isAdmin() && isValidBlogPost(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    // 18. Ad Campaigns
+    match /adCampaigns/{campaignId} {
+      allow get: if isValidId(campaignId) && (
+        resource.data.status == 'active' ||
+        (isSignedIn() && 'advertiserId' in resource.data && resource.data.advertiserId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if resource.data.status == 'active' ||
+        (isSignedIn() && 'advertiserId' in resource.data && resource.data.advertiserId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isValidId(campaignId) && isVerifiedUser() && isValidAdCampaign(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          ('advertiserId' in incoming() && incoming().advertiserId == request.auth.uid && incoming().status == 'paused')
+        );
+      allow update: if isValidId(campaignId) && isAdmin() && isValidAdCampaign(incoming()) &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(campaignId) && isAdmin();
+    }
+
+    // 19. Coupons
+    match /coupons/{couponId} {
+      allow get: if isValidId(couponId) && isSignedIn();
+      allow list: if isAdmin() || (isSignedIn() && resource.data.active == true);
+      allow create: if isValidId(couponId) && isAdmin() && isValidCoupon(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(couponId) && isAdmin() && isValidCoupon(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(couponId) && isAdmin();
+    }
+
+    // 20. Platform Settings (Publicly readable non-secret config)
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create, update: if isValidId(settingId) && isAdmin() &&
+        isValidPlatformSetting(incoming(), settingId) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    // 21. Security Events
+    match /securityEvents/{eventId} {
+      allow get: if isValidId(eventId) && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(eventId) && isVerifiedUser() &&
+        isValidSecurityEvent(incoming()) &&
+        (incoming().userId == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // 22. Dual-Wallet Ledger (Proposal Tokens & AI Credits)
+    match /tokenTransactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+      allow create: if isValidId(txId) && isVerifiedUser() &&
+        isValidTokenTransaction(incoming()) &&
+        incoming().createdAt == request.time && (
+          isAdmin() ||
+          (
+            incoming().userId == request.auth.uid &&
+            incoming().action in ['registration_bonus', 'monthly_allocation', 'job_application', 'job_refund', 'ai_usage']
+          )
+        );
+      allow update, delete: if isValidId(txId) && isAdmin();
+    }
+
+    // 23. Job Invitations (Free 0-Token Response for Invited Freelancers)
+    match /jobInvitations/{inviteId} {
+      allow get: if isValidId(inviteId) && isSignedIn() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.clientId == request.auth.uid ||
+        resource.data.freelancerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(inviteId) && isVerifiedUser() &&
+        isValidJobInvitation(incoming()) &&
+        (incoming().clientId == request.auth.uid || isAdmin()) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/jobs/$(incoming().jobId)) &&
+        get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.clientId == incoming().clientId;
+      allow update: if isValidId(inviteId) && isVerifiedUser() && isValidJobInvitation(incoming()) && (
+        isAdmin() ||
+        (
+          existing().freelancerId == request.auth.uid &&
+          existing().status == 'pending' &&
+          incoming().status in ['accepted', 'declined'] &&
+          incoming().clientId == existing().clientId &&
+          incoming().freelancerId == existing().freelancerId &&
+          incoming().jobId == existing().jobId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        )
+      );
+      allow delete: if isValidId(inviteId) && (
+        isAdmin() || (isVerifiedUser() && existing().clientId == request.auth.uid)
+      );
+    }
+
+    // 24. Connection Test Doc
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

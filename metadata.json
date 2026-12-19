@@ -1,0 +1,8 @@
+{
+  "name": "Afro-Lancers.com",
+  "description": "Where Talent Meets Opportunity. Connect with exceptional talent, unlock new opportunities and turn great ideas into reality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

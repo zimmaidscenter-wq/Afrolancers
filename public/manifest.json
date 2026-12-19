@@ -1,0 +1,16 @@
+{
+  "name": "Afro-Lancers.com",
+  "short_name": "Afro-Lancers",
+  "description": "Work. Hire. Grow. AI-powered international freelancing marketplace.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#ED111C",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23111111'/%3E%3Cpath d='M96 30L36 156h33l27-60 27 60h33L96 30z' fill='%23ffffff'/%3E%3Cpath d='M30 156c42-42 84-69 132-81-42 24-81 51-111 81H30z' fill='%23ED111C'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

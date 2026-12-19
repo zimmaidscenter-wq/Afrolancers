@@ -1,0 +1,1929 @@
+# PROJECT: AFRO-LANCERS.COM
+## Complete AI-Powered International Freelancing Marketplace
+
+### 1. PROJECT OVERVIEW
+
+Build a complete, modern, premium, AI-powered international freelancing marketplace called **Afro-Lancers.com**.
+
+Tagline: **Work. Hire. Grow.**
+
+Brand positioning:
+
+Afro-Lancers.com is a premier freelancing marketplace connecting talented freelancers, businesses, entrepreneurs, individuals and organisations across Africa and the rest of the world.
+
+The platform must enable:
+- Freelancers to create professional profiles, showcase skills, find work and earn money.
+- Clients to find, hire and manage skilled professionals.
+- Businesses to recruit freelancers and manage multiple projects.
+- Freelancers to sell ready-made digital and professional services.
+- AI to simplify recruitment, project management, communication and business operations.
+
+The website must be a genuine working application with a fully connected frontend, backend, database, authentication, payment architecture, AI integrations and administration system.
+
+DO NOT build a static website, visual-only prototype or collection of non-functional dashboard screens.
+
+Every button, menu, link, form, search function, dashboard element and workflow must perform its intended action.
+
+---
+
+# 2. BRAND IDENTITY AND DESIGN
+
+Use the uploaded Afro-Lancers.com promotional banner as the primary visual branding reference.
+
+Brand name: Afro-Lancers.com
+
+Tagline: Work. Hire. Grow.
+
+Brand colours:
+- Primary black: #111111
+- White: #FFFFFF
+- Primary red: #ED111C
+- Light grey: #F5F5F5
+- Dark charcoal: #202020
+
+Design direction:
+- Premium international technology marketplace.
+- Minimalist and sophisticated.
+- Clean typography.
+- Spacious layouts.
+- Professional African and international business imagery.
+- Elegant animations and transitions.
+- Modern rounded cards and subtle shadows.
+- High-quality icons.
+- Consistent red accent colours.
+- Professional desktop and mobile experiences.
+
+Avoid overcrowded layouts, excessive colours, childish graphics and generic template designs.
+
+Use the uploaded branding consistently across:
+- Website header.
+- Footer.
+- Login and registration pages.
+- Dashboard.
+- Email templates.
+- Invoices.
+- Notifications.
+- Promotional banners.
+- Mobile interface.
+
+Create a professional favicon using the Afro-Lancers logo.
+
+---
+
+# 3. HOMEPAGE AND PUBLIC WEBSITE
+
+Create a premium landing page that immediately communicates the platform's purpose.
+
+### Navigation menu
+
+Include:
+- Home
+- Find Freelancers
+- Find Jobs
+- Explore Services
+- Categories
+- How It Works
+- Pricing
+- About Us
+- Contact
+- Login
+- Join Afro-Lancers
+
+Provide separate registration options for freelancers and clients.
+
+### Hero section
+
+Main headline:
+
+"Find Top Talent. Get Quality Work. Grow Your Business."
+
+Supporting text:
+
+"Connect with talented professionals, discover exciting opportunities and grow your business through Africa's premier AI-powered freelancing marketplace."
+
+Include:
+- Search freelancers.
+- Search jobs.
+- Search services.
+- AI-powered talent search.
+- Join as a Freelancer button.
+- Hire Talent button.
+
+### Homepage sections
+
+1. Hero section.
+2. AI talent search assistant.
+3. Popular freelancing categories.
+4. Featured freelancers.
+5. Top-rated professionals.
+6. Trending jobs.
+7. Recently posted projects.
+8. Popular freelance services.
+9. How Afro-Lancers works.
+10. Why businesses choose Afro-Lancers.
+11. AI-powered marketplace features.
+12. Success stories and testimonials.
+13. Freelancer registration invitation.
+14. Client registration invitation.
+15. Pricing and subscription plans.
+16. Newsletter subscription.
+17. Frequently asked questions.
+18. Professional footer.
+
+All homepage sections must be dynamic and managed from the admin dashboard.
+
+Do not hardcode featured freelancers, jobs, ratings or services. Display actual published database records.
+
+---
+
+# 4. USER REGISTRATION AND AUTHENTICATION
+
+Create a secure registration and login system.
+
+### Account types
+
+A. Freelancer account
+
+B. Client/employer account
+
+C. Company/business account
+
+D. Platform administrator account
+
+Allow users to have both freelancer and client capabilities where permitted.
+
+### Registration fields
+
+- Full name.
+- Username.
+- Email address.
+- Phone number.
+- Country.
+- City.
+- Password.
+- Account type.
+- Profile photograph.
+- Acceptance of terms and privacy policy.
+
+### Authentication features
+
+- Email verification.
+- Phone verification where supported.
+- Password reset.
+- Secure login.
+- Two-factor authentication.
+- Google sign-in if configured.
+- Login activity history.
+- Session management.
+- Device and suspicious-login monitoring.
+- Account recovery.
+
+Implement role-based access control.
+
+Users must only access information and functions permitted by their roles.
+
+---
+
+# 5. FREELANCER PROFILES
+
+Build comprehensive professional freelancer profiles.
+
+Each freelancer must be able to create and manage:
+
+### Personal information
+- Full name.
+- Professional title.
+- Profile picture.
+- Country and city.
+- Languages.
+- Professional biography.
+- Contact preferences.
+- Availability status.
+
+### Professional information
+- Skills and expertise.
+- Years of experience.
+- Education.
+- Qualifications.
+- Certificates.
+- Employment history.
+- Portfolio.
+- Previous projects.
+- Hourly rate.
+- Preferred project budgets.
+- Employment preferences.
+
+### Portfolio
+
+Allow uploads of:
+- Images.
+- PDFs.
+- Documents.
+- Videos.
+- External portfolio links.
+- Previous work samples.
+
+### Freelancer profile features
+
+- Public professional profile URL.
+- Profile completion percentage.
+- Verified badge.
+- Skills assessment badge.
+- Client reviews.
+- Completed project statistics.
+- Total earnings where the freelancer opts to display them.
+- Response time.
+- Job success statistics.
+- Availability calendar.
+- Follow or save freelancer functionality.
+
+Allow freelancers to edit, preview, publish and temporarily hide their profiles.
+
+---
+
+# 6. CLIENT AND BUSINESS PROFILES
+
+Clients must be able to register as individuals or organisations.
+
+Profile information:
+- Individual or company name.
+- Logo or profile picture.
+- Country and location.
+- Industry.
+- Company description.
+- Website.
+- Business email.
+- Verification status.
+
+Client dashboard must include:
+- Posted jobs.
+- Active projects.
+- Shortlisted freelancers.
+- Received proposals.
+- Hired freelancers.
+- Payment history.
+- Invoices.
+- Project milestones.
+- Reviews.
+- Saved freelancers.
+- Subscription management.
+
+Allow businesses to create team accounts with configurable permissions.
+
+---
+
+# 7. THREE CONNECTED MARKETPLACES
+
+Build three interconnected marketplace systems.
+
+## A. JOB MARKETPLACE
+
+Clients must be able to post projects and receive applications.
+
+Job types:
+- Fixed-price jobs.
+- Hourly jobs.
+- Short-term projects.
+- Medium-term projects.
+- Long-term projects.
+- Remote jobs.
+- Location-based jobs.
+- Urgent jobs.
+- Contract opportunities.
+
+Job posting fields:
+- Job title.
+- Category.
+- Subcategory.
+- Description.
+- Required skills.
+- Experience level.
+- Budget.
+- Currency.
+- Payment method.
+- Project duration.
+- Delivery expectations.
+- Number of freelancers required.
+- Location.
+- Application deadline.
+- Attachments.
+
+Allow clients to save drafts, preview, publish, edit, pause and close job postings.
+
+### Freelancer bidding
+
+Freelancers must be able to:
+- Browse available jobs.
+- Search and filter opportunities.
+- Save jobs.
+- Submit proposals.
+- Specify their proposed price.
+- Suggest delivery timelines.
+- Attach work samples.
+- Communicate with clients.
+- Withdraw proposals.
+- Track application status.
+
+Application statuses:
+
+- Submitted.
+- Viewed.
+- Shortlisted.
+- Interviewing.
+- Accepted.
+- Rejected.
+- Withdrawn.
+
+Clients must be able to compare applications and invite freelancers to apply.
+
+## B. SERVICES MARKETPLACE
+
+Create a Fiverr-style services marketplace.
+
+Freelancers can create services, also called gigs.
+
+Service listing fields:
+- Service title.
+- Category.
+- Description.
+- Images.
+- Video presentation.
+- Skills.
+- Search tags.
+- Delivery time.
+- Starting price.
+- Revisions.
+- FAQs.
+
+Each service must support three packages:
+
+1. Basic.
+2. Standard.
+3. Premium.
+
+Each package must have:
+- Price.
+- Description.
+- Delivery period.
+- Number of revisions.
+- Included features.
+- Optional extras.
+
+Clients must be able to:
+- Browse services.
+- Search services.
+- Filter by price and category.
+- Compare packages.
+- Purchase services.
+- Contact sellers.
+- Track orders.
+- Request revisions.
+- Approve completed work.
+- Submit reviews.
+
+Include service order management and order history.
+
+## C. AI TALENT MARKETPLACE
+
+Build an intelligent recruitment and talent discovery system.
+
+Clients must be able to describe their requirements in ordinary language.
+
+Example:
+
+"Find me an experienced web developer who can build an e-commerce website for $500, preferably based in South Africa or Zimbabwe."
+
+AI should analyse the requirements and identify suitable freelancers.
+
+Matching criteria:
+- Skills.
+- Experience.
+- Portfolio.
+- Budget.
+- Country.
+- Languages.
+- Availability.
+- Previous ratings.
+- Project history.
+
+Show ranked recommendations with explanations of why each freelancer matches.
+
+Never guarantee that AI recommendations are correct. Allow clients to inspect profiles and make their own hiring decisions.
+
+---
+
+# 8. ARTIFICIAL INTELLIGENCE INTEGRATION
+
+Integrate AI through a configurable provider architecture using an AI API.
+
+Allow the administrator to enter AI provider credentials, model settings and usage limits through the admin dashboard.
+
+Do not expose AI credentials in frontend code.
+
+### AI FEATURE 1: AI PROPOSAL GENERATOR
+
+When a freelancer finds an interesting job, provide a Generate Proposal button.
+
+AI should:
+- Read the job description.
+- Analyse freelancer skills and experience.
+- Generate a personalised proposal.
+- Highlight relevant portfolio work.
+- Suggest a suitable price.
+- Suggest a delivery timeline.
+- Improve grammar and professional tone.
+
+Allow editing before submission.
+
+Never submit a proposal automatically without the freelancer's approval.
+
+### AI FEATURE 2: AI PROFILE BUILDER
+
+Help freelancers:
+- Create professional biographies.
+- Improve professional headlines.
+- Describe skills.
+- Write portfolio descriptions.
+- Improve service listings.
+- Identify missing profile information.
+- Optimise profiles for marketplace search.
+
+### AI FEATURE 3: AI JOB DESCRIPTION GENERATOR
+
+Clients enter a simple description of their requirements.
+
+AI generates:
+- Professional job title.
+- Detailed job description.
+- Required skills.
+- Experience level.
+- Suggested budget range.
+- Suggested timeline.
+- Relevant category.
+
+Allow clients to edit the generated content before publishing.
+
+### AI FEATURE 4: AI BUDGET ESTIMATOR
+
+Analyse:
+- Project complexity.
+- Required skills.
+- Project duration.
+- Estimated workload.
+- Market and currency information where available.
+
+Generate an estimated project budget.
+
+Display estimates as guidance, not guaranteed market prices.
+
+### AI FEATURE 5: AI INTERVIEW ASSISTANT
+
+Allow clients to generate interview questions based on:
+- Job requirements.
+- Freelancer skills.
+- Experience level.
+- Project complexity.
+
+Include an interview notes area and candidate comparison tool.
+
+### AI FEATURE 6: AI SKILL ASSESSMENTS
+
+Generate relevant tests and assessments.
+
+Include:
+- Multiple-choice questions.
+- Practical exercises.
+- Timed assessments.
+- Scoring.
+- Results.
+- Skill badges.
+
+Prevent users from falsely representing AI-generated assessment results as verified professional qualifications.
+
+### AI FEATURE 7: AI PORTFOLIO GENERATOR
+
+Help freelancers convert project information into professional portfolio entries.
+
+### AI FEATURE 8: AI PROJECT MANAGER
+
+AI should:
+- Break projects into tasks.
+- Suggest milestones.
+- Generate project schedules.
+- Track progress.
+- Identify overdue tasks.
+- Send reminders.
+- Summarise project progress.
+- Generate completion reports.
+
+### AI FEATURE 9: AI TRANSLATOR
+
+Translate:
+- Messages.
+- Job descriptions.
+- Proposals.
+- Service descriptions.
+- Project documents.
+
+Support English and expandable multilingual capabilities.
+
+Display original and translated messages.
+
+### AI FEATURE 10: AI MARKETPLACE ASSISTANT
+
+Build an AI chatbot accessible throughout the platform.
+
+It should assist with:
+- Finding jobs.
+- Finding freelancers.
+- Understanding platform features.
+- Creating profiles.
+- Posting jobs.
+- Creating proposals.
+- Understanding payments.
+- Subscription questions.
+- Technical support.
+
+Provide escalation to human customer support.
+
+### AI FEATURE 11: AI FRAUD DETECTION
+
+Use AI-assisted monitoring to flag:
+- Suspicious accounts.
+- Unusual payment behaviour.
+- Duplicate or misleading job listings.
+- Suspicious messages.
+- Possible scams.
+- Repeated fraudulent activity.
+- Suspicious reviews.
+
+Flag cases for administrator investigation. Do not automatically permanently ban users based solely on AI predictions.
+
+### AI FEATURE 12: AI PRICING ASSISTANT
+
+Help freelancers determine competitive prices using:
+- Skill level.
+- Project requirements.
+- Estimated workload.
+- Experience.
+- Relevant historical marketplace data.
+
+### AI FEATURE 13: AI DISPUTE ASSISTANT
+
+Summarise relevant project conversations, milestones, submitted work and payment records to assist human dispute resolution.
+
+### AI FEATURE 14: AI REVIEW SUMMARIES
+
+Summarise verified client reviews and highlight strengths and areas for improvement.
+
+### AI ADMINISTRATOR ASSISTANT
+
+Provide a private AI assistant in the admin dashboard that can:
+- Summarise daily platform activity.
+- Analyse revenue.
+- Identify popular categories.
+- Monitor user growth.
+- Analyse subscription performance.
+- Identify unusual transactions.
+- Generate weekly and monthly business reports.
+
+Implement AI usage tracking, configurable limits, credit management, error handling and cost monitoring.
+
+---
+
+# 9. COMMUNICATION AND COLLABORATION
+
+Create a fully functional internal messaging system.
+
+Features:
+- Real-time messaging.
+- One-to-one conversations.
+- Client-freelancer conversations.
+- Project-specific chat rooms.
+- File attachments.
+- Image sharing.
+- Document sharing.
+- Message timestamps.
+- Read receipts.
+- Typing indicators.
+- Online status.
+- Message search.
+- Conversation reporting.
+- Blocking and reporting.
+
+Implement secure communication and attachment validation.
+
+Provide optional video meeting integration through a configurable provider.
+
+Keep platform communication available for dispute evidence and account security.
+
+---
+
+# 10. PROJECT MANAGEMENT
+
+Each accepted project must create a project workspace.
+
+Features:
+- Project overview.
+- Project description.
+- Assigned freelancer.
+- Client details.
+- Project budget.
+- Tasks.
+- Deadlines.
+- Milestones.
+- Deliverables.
+- File uploads.
+- Progress updates.
+- Comments.
+- Approval requests.
+- Revision requests.
+- Project completion status.
+
+Milestone statuses:
+- Pending.
+- Funded.
+- In Progress.
+- Submitted.
+- Approved.
+- Released.
+- Disputed.
+
+Provide project progress indicators and automatic notifications.
+
+---
+
+# 11. PAYMENT INTEGRATIONS
+
+Integrate the following payment providers:
+
+1. Paynow.
+2. PayPal.
+3. Stripe.
+
+IMPORTANT: Do not hardcode payment credentials.
+
+Create a secure Payment Settings section in the administrator dashboard.
+
+Allow the administrator to configure:
+
+### Paynow
+- Integration ID.
+- Integration Key.
+- Result URL.
+- Return URL.
+- Merchant email.
+- Sandbox/live mode.
+
+### PayPal
+- Client ID.
+- Client Secret.
+- Webhook ID.
+- Sandbox/live mode.
+
+### Stripe
+- Publishable Key.
+- Secret Key.
+- Webhook Signing Secret.
+- Sandbox/live mode.
+
+Allow the administrator to enable or disable each provider independently.
+
+Provide payment test functionality and connection status indicators.
+
+Credentials must be stored securely on the server, encrypted where appropriate, and never exposed to public frontend requests or logs.
+
+### Payment capabilities
+
+- Job payments.
+- Service purchases.
+- Milestone payments.
+- Freelancer subscription payments.
+- Client subscription payments.
+- Featured listing payments.
+- Promotional purchases.
+- Platform commission deductions.
+- Refund processing.
+- Transaction records.
+- Payment receipts.
+- Invoice generation.
+
+### Escrow architecture
+
+Implement a secure payment workflow with:
+- Payment initiation.
+- Provider confirmation.
+- Webhook verification.
+- Payment reconciliation.
+- Milestone funding.
+- Approval and release.
+- Refund and dispute workflows.
+
+Do not mark a payment successful based only on a browser redirect.
+
+Verify payment status server-side with the provider.
+
+Design the escrow functionality to work only with payment providers and financial arrangements that permit the relevant marketplace payment model. Where a provider does not support holding funds or split payments, use an approved alternative arrangement rather than pretending the platform has escrow.
+
+### Currency management
+
+Support configurable currencies, including:
+- USD.
+- ZAR.
+- GBP.
+- EUR.
+- BWP.
+- ZMW.
+- KES.
+- NGN.
+- GHS.
+
+Allow the administrator to configure supported currencies and the platform's display and conversion rules.
+
+Use reliable exchange-rate data when conversion is enabled.
+
+Maintain the original transaction currency in financial records.
+
+---
+
+# 12. COMPLETE MONETISATION SYSTEM
+
+Build a flexible monetisation engine.
+
+IMPORTANT: The administrator must control all prices, commissions, subscription fees, limits, discounts and promotional charges from the admin dashboard.
+
+Do not hardcode commercial prices into the application.
+
+### A. PROJECT COMMISSIONS
+
+Allow the administrator to configure:
+- Freelancer commission percentage.
+- Client service fees.
+- Different commissions by category.
+- Different commissions by account type.
+- Special promotional commission rates.
+- Minimum commission amounts.
+- Maximum commission amounts.
+
+Calculate fees automatically and display them before payment confirmation.
+
+### B. FREELANCER SUBSCRIPTIONS
+
+Create configurable plans:
+
+FREE PLAN
+- Basic profile.
+- Limited proposals.
+- Standard visibility.
+- Basic portfolio.
+
+PRO PLAN
+- Increased proposal allowance.
+- AI proposal generator.
+- AI profile optimisation.
+- Advanced analytics.
+- Priority profile visibility.
+- Additional portfolio capacity.
+
+ELITE PLAN
+- Premium profile placement.
+- Advanced AI features.
+- Higher proposal allowance.
+- Advanced portfolio features.
+- Premium support.
+- Enhanced business analytics.
+
+The admin must be able to create additional plans and change all benefits.
+
+### C. CLIENT SUBSCRIPTIONS
+
+Create configurable plans:
+
+FREE CLIENT
+- Limited job postings.
+- Basic freelancer search.
+- Standard support.
+
+BUSINESS PREMIUM
+- Increased job posting allowance.
+- Advanced talent search.
+- AI candidate matching.
+- Candidate shortlisting.
+- Hiring analytics.
+- Priority support.
+
+ENTERPRISE
+- Multiple team members.
+- Corporate hiring dashboard.
+- Advanced reporting.
+- Custom hiring permissions.
+- Dedicated support.
+- Custom platform packages.
+
+### D. FEATURED JOBS
+
+Allow clients to pay to promote jobs.
+
+Admin controls:
+- Featured job pricing.
+- Promotion duration.
+- Display positions.
+- Available promotion packages.
+
+### E. FEATURED FREELANCERS
+
+Allow freelancers to purchase:
+- Featured profile placement.
+- Category promotion.
+- Search visibility boosts.
+- Homepage promotion.
+
+### F. SERVICE PROMOTION
+
+Allow service sellers to pay to promote their gigs.
+
+### G. JOB POSTING PACKAGES
+
+Create free, standard, professional and corporate job posting packages.
+
+Admin controls all prices and posting limits.
+
+### H. AI CREDITS
+
+Create an AI credit wallet.
+
+Charge configurable credits for:
+- AI proposal generation.
+- AI profile writing.
+- AI job creation.
+- AI portfolio generation.
+- AI translation.
+- Advanced AI reports.
+
+Allow administrators to offer free credits, subscription allowances and promotional credit packages.
+
+### I. ADVERTISING REVENUE
+
+Create an advertising management module.
+
+Allow administrators to:
+- Create advertising spaces.
+- Upload banners.
+- Manage sponsored listings.
+- Set campaign start and end dates.
+- Set advertising prices.
+- Track clicks and impressions.
+- Manage advertisers.
+
+Clearly label sponsored content.
+
+### J. OTHER REVENUE
+
+Allow additional configurable revenue options:
+- Business account subscriptions.
+- Premium verification services.
+- Corporate recruitment packages.
+- Service listing packages.
+- Premium analytics.
+- Featured categories.
+- Custom enterprise solutions.
+
+### MONETISATION ADMINISTRATION
+
+Create a central pricing management dashboard.
+
+The administrator must be able to change every commercial price without editing source code.
+
+Include:
+- Pricing configuration.
+- Commission configuration.
+- Subscription configuration.
+- Package management.
+- Discount management.
+- Coupon codes.
+- Promotional campaigns.
+- Free trial configuration.
+- AI credit pricing.
+- Revenue reporting.
+
+Store historical pricing changes and apply new prices prospectively without changing existing contracts or completed transactions.
+
+---
+
+# 13. REVIEWS, RATINGS AND REPUTATION
+
+Build a verified review system.
+
+Only users involved in eligible completed transactions should be able to leave reviews.
+
+Allow ratings for:
+- Communication.
+- Quality of work.
+- Professionalism.
+- Timeliness.
+- Overall experience.
+
+Include:
+- Written reviews.
+- Freelancer responses.
+- Client reviews.
+- Verified project labels.
+- Review reporting.
+- Moderation.
+- Fraud detection.
+
+Create achievement levels:
+- Rising Talent.
+- Top Rated.
+- Elite Pro.
+
+Achievement criteria must be configurable by the administrator and based on legitimate platform performance.
+
+---
+
+# 14. SECURITY AND DATA PROTECTION
+
+Security is a major priority.
+
+Implement:
+
+### Authentication security
+- Secure password hashing using Argon2id or an equivalent modern standard.
+- Secure session handling.
+- Two-factor authentication.
+- Rate limiting.
+- Login attempt monitoring.
+- Account lockout protections.
+- Password reset token expiration.
+- Secure email verification.
+
+### Application security
+- SQL injection protection.
+- Cross-site scripting protection.
+- CSRF protection where applicable.
+- Server-side validation.
+- Output encoding.
+- Secure HTTP headers.
+- Content Security Policy.
+- Protection against brute-force attacks.
+- API authentication.
+- Role-based permissions.
+- Secure file upload validation.
+- Malware scanning integration where available.
+
+### Financial security
+- Verify payment webhooks.
+- Prevent duplicate payment processing.
+- Use idempotency keys.
+- Protect transaction records from unauthorised modification.
+- Keep audit trails.
+- Separate customer balances, platform revenue and pending transactions.
+- Implement reconciliation.
+- Restrict financial administrator permissions.
+
+### Privacy
+- Users control their public profile information.
+- Private contact details are not exposed unnecessarily.
+- Provide account deletion requests.
+- Provide data export functionality.
+- Create privacy and cookie consent controls.
+- Implement retention policies.
+- Protect uploaded documents.
+
+### Infrastructure security
+- Use environment variables for secrets.
+- Never commit API keys to Git.
+- Use HTTPS.
+- Configure secure database access.
+- Implement automated backups.
+- Create monitoring and alerting.
+- Maintain dependency security checks.
+- Provide disaster recovery procedures.
+
+Create a security event log for administrator review.
+
+---
+
+# 15. ADMINISTRATOR DASHBOARD
+
+Build a comprehensive backend administration system.
+
+The administrator must have complete control of the platform.
+
+### Main dashboard
+
+Display:
+- Total registered users.
+- Total freelancers.
+- Total clients.
+- Verified users.
+- Active projects.
+- Published jobs.
+- Service listings.
+- Completed projects.
+- Total transactions.
+- Platform revenue.
+- Pending withdrawals.
+- Subscription revenue.
+- AI usage and expenses.
+- Disputes.
+- New registrations.
+
+Use dynamic charts and real database statistics.
+
+### User management
+- View users.
+- Search users.
+- Filter users.
+- Edit profiles.
+- Verify accounts.
+- Suspend accounts.
+- Restore accounts.
+- Manage permissions.
+- View account activity.
+- Manage verification requests.
+
+### Marketplace management
+- Manage jobs.
+- Manage proposals.
+- Manage categories.
+- Manage subcategories.
+- Manage services.
+- Manage featured listings.
+- Manage portfolios.
+- Moderate reviews.
+- Manage reported content.
+
+### Financial management
+- View transactions.
+- View platform commissions.
+- View payment failures.
+- View refunds.
+- Manage withdrawal requests.
+- View subscriptions.
+- View outstanding disputes.
+- Generate financial reports.
+
+### Category management
+
+Allow administrators to add, edit, deactivate and delete categories and subcategories.
+
+Suggested categories:
+- Web Development.
+- Software Development.
+- Mobile App Development.
+- Graphic Design.
+- Digital Marketing.
+- Writing and Translation.
+- Virtual Assistance.
+- Accounting and Finance.
+- Engineering.
+- Architecture.
+- Business Consulting.
+- Video and Animation.
+- Photography.
+- AI and Machine Learning.
+- Education and Tutoring.
+- Legal Services.
+- Customer Support.
+- Sales and Marketing.
+- Data Entry.
+- Music and Audio.
+
+Allow the administrator to add unlimited new categories.
+
+Hide empty categories from public browsing where appropriate.
+
+### Website management
+- Edit homepage content.
+- Upload banners.
+- Manage logos.
+- Manage testimonials.
+- Manage FAQs.
+- Manage footer.
+- Manage navigation.
+- Manage SEO metadata.
+- Publish blog articles.
+- Manage email templates.
+- Manage announcements.
+
+### Platform settings
+- Website name.
+- Website URL.
+- Contact email.
+- Support number.
+- Social media accounts.
+- Currency settings.
+- Language settings.
+- Time zone.
+- Registration settings.
+- Maintenance mode.
+- Payment settings.
+- AI provider settings.
+- Commission settings.
+- Subscription settings.
+
+### Administrator security
+
+Create:
+- Super administrator.
+- Finance administrator.
+- Support administrator.
+- Content administrator.
+- Moderator.
+
+Use separate permissions for each role.
+
+Require additional authentication for sensitive financial and security operations.
+
+---
+
+# 16. SEO AND SEARCH ENGINE OPTIMISATION
+
+SEO must be implemented throughout the website, not added as an afterthought.
+
+### Technical SEO
+- Server-side rendering or pre-rendering for public pages.
+- Search engine friendly URLs.
+- XML sitemap generation.
+- Robots.txt.
+- Canonical URLs.
+- Meta titles.
+- Meta descriptions.
+- Open Graph metadata.
+- Social sharing metadata.
+- Structured data.
+- Breadcrumbs.
+- Image alt text.
+- Mobile-friendly pages.
+- Fast page loading.
+- Proper heading hierarchy.
+- Search engine indexing controls.
+
+### Dynamic SEO
+
+Automatically generate optimised metadata for:
+- Freelancer profiles.
+- Job listings.
+- Service listings.
+- Category pages.
+- Country pages.
+- City pages.
+- Blog articles.
+
+Example URLs:
+
+/freelancers/graphic-designers
+
+/freelancers/web-developers
+
+/jobs/remote-web-developer
+
+/services/logo-design
+
+/freelancers/zimbabwe
+
+/freelancers/south-africa
+
+### SEO content management
+
+Create an admin SEO module that allows:
+- Editing meta titles.
+- Editing descriptions.
+- Managing keywords.
+- Managing canonical URLs.
+- Managing redirects.
+- Publishing blog content.
+- Adding image alt text.
+- Monitoring indexing status.
+
+### Structured data
+
+Implement appropriate Schema.org structured data for:
+- Organisation.
+- Website.
+- BreadcrumbList.
+- JobPosting.
+- Service.
+- Article.
+- Person, where appropriate.
+
+Do not publish private user information in structured data.
+
+### Performance
+
+Optimise:
+- Image sizes.
+- Lazy loading.
+- JavaScript bundles.
+- CSS.
+- Database queries.
+- Caching.
+- Core Web Vitals.
+
+Integrate Google Analytics and Google Search Console using administrator-configurable tracking details.
+
+Do not promise search engine ranking positions.
+
+---
+
+# 17. EMAIL, SMS AND NOTIFICATIONS
+
+Create a complete notification system.
+
+Notifications should include:
+- Welcome email.
+- Email verification.
+- Password reset.
+- New job alerts.
+- New proposals.
+- Client invitations.
+- Proposal acceptance.
+- Proposal rejection.
+- New messages.
+- Payment confirmation.
+- Payment failure.
+- Subscription renewal.
+- Subscription expiration.
+- Project milestones.
+- Deadline reminders.
+- Work submission.
+- Revision requests.
+- Project completion.
+- Reviews.
+- Disputes.
+- Security alerts.
+
+Create administrator-configurable email provider settings.
+
+Allow notification preferences to be managed by users.
+
+Provide in-app notifications and notification history.
+
+Optional SMS and WhatsApp integrations should be configurable and disabled until valid credentials are provided.
+
+---
+
+# 18. INVOICING AND ACCOUNTING
+
+Build a financial records module.
+
+Automatically generate:
+- Client invoices.
+- Freelancer payment statements.
+- Platform commission invoices.
+- Service purchase receipts.
+- Subscription receipts.
+- Refund documents.
+
+Include:
+- Unique invoice numbers.
+- Date.
+- Client information.
+- Freelancer information.
+- Project details.
+- Currency.
+- Subtotal.
+- Platform fees.
+- Taxes where applicable.
+- Total payable.
+- Payment status.
+
+Allow PDF downloads.
+
+Provide financial exports in CSV format.
+
+Maintain accurate transaction records and an auditable financial ledger.
+
+---
+
+# 19. CUSTOMER SUPPORT
+
+Create a complete support centre.
+
+Features:
+- Help centre.
+- Frequently asked questions.
+- Support tickets.
+- Ticket categories.
+- Ticket priorities.
+- Ticket status tracking.
+- Attachment support.
+- Admin responses.
+- AI support assistant.
+- Escalation to human agents.
+
+Ticket statuses:
+- Open.
+- In Progress.
+- Awaiting User.
+- Resolved.
+- Closed.
+
+---
+
+# 20. BLOG AND CONTENT MARKETING
+
+Build an SEO-friendly blog.
+
+Allow administrators to:
+- Create articles.
+- Edit articles.
+- Publish articles.
+- Schedule posts.
+- Upload featured images.
+- Assign categories.
+- Add tags.
+- Edit SEO metadata.
+
+Suggested content categories:
+- Freelancing tips.
+- Career development.
+- Remote work.
+- Business growth.
+- Technology.
+- Digital skills.
+- African entrepreneurship.
+- Hiring guides.
+- AI productivity.
+
+Allow social sharing.
+
+---
+
+# 21. MOBILE RESPONSIVENESS
+
+The website must work perfectly on:
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Android phones.
+- iPhones.
+
+Use a mobile-first responsive layout.
+
+On mobile:
+- Provide a clean navigation menu.
+- Make forms easy to complete.
+- Optimise dashboards.
+- Provide mobile-friendly messaging.
+- Make payment flows responsive.
+- Optimise images.
+- Ensure buttons are appropriately sized.
+
+Build the architecture to support a future Android and iOS application through reusable APIs.
+
+Consider Progressive Web App functionality, including installation and appropriate caching.
+
+---
+
+# 22. DATABASE ARCHITECTURE
+
+Use a robust relational database, preferably PostgreSQL.
+
+Create properly structured database tables for:
+
+- Users.
+- Roles.
+- Permissions.
+- Freelancer profiles.
+- Client profiles.
+- Company profiles.
+- Skills.
+- Categories.
+- Subcategories.
+- Portfolios.
+- Certificates.
+- Jobs.
+- Job applications.
+- Proposals.
+- Invitations.
+- Services.
+- Service packages.
+- Service orders.
+- Projects.
+- Tasks.
+- Milestones.
+- Messages.
+- Attachments.
+- Reviews.
+- Ratings.
+- Transactions.
+- Payments.
+- Payment providers.
+- Commission records.
+- Wallet ledger.
+- Withdrawal requests.
+- Subscriptions.
+- Subscription plans.
+- Pricing settings.
+- AI usage.
+- AI credits.
+- Coupons.
+- Advertising campaigns.
+- Notifications.
+- Support tickets.
+- Disputes.
+- Invoices.
+- Blog posts.
+- SEO settings.
+- Audit logs.
+- Security events.
+- System settings.
+
+Use:
+- Proper foreign keys.
+- Database indexes.
+- Data validation.
+- Transaction-safe financial operations.
+- Database migrations.
+- Appropriate deletion and retention policies.
+
+Create seed data for testing, but never display fake seed transactions as real business revenue.
+
+---
+
+# 23. DEVELOPMENT AND TESTING REQUIREMENTS
+
+THIS SECTION IS MANDATORY.
+
+Do not consider the website complete simply because the pages look correct.
+
+Test every development stage and fix errors before moving to the next stage.
+
+Use automated tests wherever possible.
+
+### STAGE 1: PROJECT FOUNDATION
+
+Build:
+- Frontend.
+- Backend.
+- Database connection.
+- Environment configuration.
+- Routing.
+- Authentication foundation.
+
+Test:
+- Application startup.
+- Database connectivity.
+- API connectivity.
+- Environment variables.
+- Build process.
+- Dependency compatibility.
+- Error handling.
+
+Do not proceed with unresolved critical errors.
+
+### STAGE 2: AUTHENTICATION
+
+Test:
+- Freelancer registration.
+- Client registration.
+- Company registration.
+- Login.
+- Logout.
+- Email verification.
+- Password reset.
+- Invalid passwords.
+- Duplicate emails.
+- Role permissions.
+- Session expiration.
+
+Confirm that users cannot access another user's private dashboard.
+
+### STAGE 3: PROFILES
+
+Test:
+- Profile creation.
+- Profile editing.
+- Image uploads.
+- Portfolio uploads.
+- Profile publishing.
+- Profile visibility.
+- Search indexing.
+- Permission restrictions.
+
+### STAGE 4: JOB MARKETPLACE
+
+Test:
+- Job creation.
+- Job editing.
+- Job publishing.
+- Job searching.
+- Job filtering.
+- Job applications.
+- Proposal submission.
+- Proposal withdrawal.
+- Client shortlisting.
+- Freelancer hiring.
+- Application notifications.
+
+### STAGE 5: SERVICES MARKETPLACE
+
+Test:
+- Gig creation.
+- Package creation.
+- Package pricing.
+- Service publishing.
+- Service searching.
+- Service ordering.
+- Order tracking.
+- Delivery.
+- Revision requests.
+- Completion.
+- Reviews.
+
+### STAGE 6: AI INTEGRATIONS
+
+Test every AI function independently.
+
+Test:
+- AI job description generation.
+- AI proposal generation.
+- AI profile writing.
+- AI budget estimation.
+- AI talent matching.
+- AI translation.
+- AI portfolio generation.
+- AI interview questions.
+- AI project management.
+- AI chatbot.
+- AI fraud alerts.
+
+Also test:
+- Missing API credentials.
+- Invalid credentials.
+- API timeouts.
+- Rate limits.
+- Malformed AI responses.
+- AI service outages.
+- Usage limits.
+- Credit deductions.
+- Duplicate requests.
+
+The platform must remain usable when AI services are unavailable.
+
+### STAGE 7: PAYMENTS
+
+Test each payment provider independently using sandbox environments.
+
+Paynow:
+- Connection.
+- Payment initiation.
+- Successful payments.
+- Failed payments.
+- Cancelled payments.
+- Webhook verification.
+- Duplicate notifications.
+- Transaction reconciliation.
+
+PayPal:
+- Connection.
+- Checkout.
+- Successful payments.
+- Failed payments.
+- Refunds.
+- Webhooks.
+- Duplicate processing.
+
+Stripe:
+- Connection.
+- Checkout.
+- Successful payments.
+- Failed payments.
+- Refunds.
+- Webhook verification.
+- Subscription renewals.
+
+Test commission calculations and ensure amounts are correct.
+
+Do not activate live payments until the administrator has configured credentials and completed provider verification.
+
+### STAGE 8: SUBSCRIPTIONS AND MONETISATION
+
+Test:
+- Plan creation.
+- Plan editing.
+- Plan activation.
+- Plan cancellation.
+- Renewals.
+- Expiration.
+- Free trials.
+- Discounts.
+- Coupons.
+- Commission deductions.
+- Featured jobs.
+- Featured profiles.
+- AI credits.
+- Advertising payments.
+
+Verify that changing a price in the admin dashboard changes the correct future checkout amounts.
+
+### STAGE 9: PROJECT MANAGEMENT
+
+Test:
+- Hiring.
+- Project creation.
+- Milestone creation.
+- Task management.
+- File sharing.
+- Progress updates.
+- Deliverable submission.
+- Approval.
+- Revisions.
+- Completion.
+- Dispute initiation.
+
+### STAGE 10: MESSAGING AND NOTIFICATIONS
+
+Test:
+- Real-time messaging.
+- Message persistence.
+- File attachments.
+- Notifications.
+- Read receipts.
+- Email delivery.
+- Notification preferences.
+- Access restrictions.
+
+### STAGE 11: ADMINISTRATION
+
+Test all administrator functions.
+
+Verify:
+- User management.
+- Category management.
+- Pricing management.
+- Payment configuration.
+- Subscription configuration.
+- Content management.
+- Financial reporting.
+- SEO management.
+- Support management.
+- Security logs.
+- Administrator permissions.
+
+### STAGE 12: SEO AND PERFORMANCE
+
+Test:
+- Sitemap.
+- Robots.txt.
+- Canonical URLs.
+- Page metadata.
+- Structured data.
+- Mobile responsiveness.
+- Page loading.
+- Broken links.
+- Duplicate pages.
+- Image optimisation.
+- Core Web Vitals.
+
+### STAGE 13: SECURITY
+
+Perform:
+- Authentication testing.
+- Authorisation testing.
+- Input validation testing.
+- SQL injection testing.
+- XSS testing.
+- CSRF testing.
+- File upload testing.
+- Rate-limit testing.
+- API security testing.
+- Payment webhook security testing.
+- Privilege escalation testing.
+
+Run dependency vulnerability scans.
+
+### STAGE 14: FINAL END-TO-END TEST
+
+Simulate the complete customer journey.
+
+TEST SCENARIO A:
+
+1. A freelancer registers.
+2. Verifies their email.
+3. Completes their profile.
+4. Uploads a portfolio.
+5. Searches for jobs.
+6. Uses AI to generate a proposal.
+7. Submits an application.
+8. Gets shortlisted.
+9. Gets hired.
+10. Completes a milestone.
+11. Submits work.
+12. Receives approval.
+13. Receives payment according to the configured payment arrangement.
+14. Receives a review.
+
+TEST SCENARIO B:
+
+1. A client registers.
+2. Creates a profile.
+3. Posts a job.
+4. Uses AI to generate the description.
+5. Receives proposals.
+6. Uses AI to identify matching freelancers.
+7. Shortlists candidates.
+8. Hires a freelancer.
+9. Funds the project.
+10. Tracks progress.
+11. Approves work.
+12. Completes the project.
+13. Leaves a review.
+
+TEST SCENARIO C:
+
+1. A client browses services.
+2. Selects a Premium package.
+3. Makes a payment.
+4. Receives confirmation.
+5. Communicates with the seller.
+6. Receives delivery.
+7. Requests a revision.
+8. Approves final work.
+9. Leaves a review.
+
+TEST SCENARIO D:
+
+1. Administrator logs in.
+2. Changes freelancer subscription pricing.
+3. Changes platform commission.
+4. Configures a payment provider.
+5. Creates a promotional package.
+6. Reviews transactions.
+7. Generates a financial report.
+8. Publishes a featured job.
+
+All scenarios must be tested using test accounts and sandbox payments.
+
+---
+
+# 24. ERROR HANDLING AND QUALITY CONTROL
+
+Create a centralised error-handling system.
+
+Requirements:
+- No blank pages.
+- No broken navigation.
+- No non-functional buttons.
+- No silent form failures.
+- No uncaught application errors.
+- No duplicate financial transactions.
+- No broken image uploads.
+- No inaccessible dashboard routes.
+- No missing database relationships.
+- No fake payment confirmations.
+- No exposed API keys.
+
+Display understandable error messages to users.
+
+Keep detailed technical errors in secure server logs.
+
+Implement:
+- Application health checks.
+- API health checks.
+- Database health checks.
+- Payment integration health checks.
+- AI integration health checks.
+- Automated backups.
+- Error monitoring.
+- Performance monitoring.
+
+Create a deployment checklist and a final system testing report.
+
+---
+
+# 25. DEPLOYMENT AND PRODUCTION READINESS
+
+Prepare the application for real deployment.
+
+Requirements:
+- Production environment configuration.
+- Database migration scripts.
+- Secure environment variables.
+- Production build.
+- HTTPS.
+- Domain configuration.
+- Database backups.
+- Logging.
+- Monitoring.
+- Error tracking.
+- Cache configuration.
+- File storage configuration.
+- Email provider configuration.
+- Payment configuration.
+- AI configuration.
+
+Create:
+- README documentation.
+- Installation instructions.
+- Environment variable documentation.
+- Database setup instructions.
+- Admin account setup instructions.
+- Payment configuration guide.
+- Backup and recovery guide.
+- Production deployment instructions.
+
+Create the initial Super Administrator account through a secure setup process. Never publish default administrator passwords in source code.
+
+---
+
+# 26. IMPORTANT DEVELOPMENT RULES
+
+1. Build a genuine full-stack application.
+2. Connect every frontend feature to the backend.
+3. Use a real persistent database.
+4. Do not use hardcoded sample data as live marketplace data.
+5. Do not create buttons that do nothing.
+6. Do not simulate successful payments.
+7. Do not expose private API credentials.
+8. Do not hardcode subscription prices.
+9. Do not hardcode commission rates.
+10. Allow the administrator to configure all monetisation options.
+11. Make all AI functions independently configurable.
+12. Use secure server-side validation.
+13. Test each module before proceeding.
+14. Fix errors immediately.
+15. Preserve existing working features when adding new functionality.
+16. Ensure mobile responsiveness.
+17. Implement SEO from the beginning.
+18. Maintain consistent Afro-Lancers branding.
+19. Use real user-generated content once the platform is operational.
+20. Never claim a feature is complete unless it has been implemented and tested.
+
+If a third-party integration is not configured, display a clear administrator configuration warning rather than pretending it works.
+
+Do not silently replace a missing integration with a fake payment or AI simulation.
+
+---
+
+# 27. FINAL ACCEPTANCE CRITERIA
+
+The project is only considered complete when:
+
+- The public website works.
+- Registration and authentication work.
+- Freelancer profiles work.
+- Client accounts work.
+- Company accounts work.
+- Job posting works.
+- Job applications work.
+- Bidding works.
+- The services marketplace works.
+- Service purchases work.
+- Messaging works.
+- Project management works.
+- AI integrations work when configured.
+- Payment integrations work when configured and approved.
+- Subscription management works.
+- Commission calculations work.
+- Admin pricing management works.
+- Admin dashboard works.
+- SEO is implemented.
+- Security controls are implemented.
+- Financial records are accurate.
+- Mobile responsiveness is verified.
+- All critical end-to-end tests pass.
+- No unresolved critical or high-severity defects remain.
+
+Generate a final testing report showing:
+- Features implemented.
+- Features successfully tested.
+- Failed tests.
+- Fixed errors.
+- Outstanding issues.
+- Payment integration status.
+- AI integration status.
+- Security testing results.
+- Production readiness status.
+
+Do not describe an untested feature as functional.
+
+---
+
+# FINAL INSTRUCTION TO THE DEVELOPMENT AI
+
+Start by analysing the complete specification and designing the application architecture.
+
+Then build Afro-Lancers.com systematically, module by module.
+
+Prioritise a functioning foundation, real database integration, secure authentication and properly connected workflows.
+
+Build the entire application from the homepage through registration, marketplace, dashboards, AI functionality, payment architecture, administration, SEO and deployment.
+
+Do not stop after creating the homepage or dashboard.
+
+Do not return only a design, plan or code snippets. Implement the application in the development environment.
+
+If a feature requires credentials, create its integration settings and leave the administrator to enter the credentials.
+
+If a feature requires a commercial price, create the pricing configuration and leave the administrator to enter the price.
+
+If an external provider requires merchant approval, make the integration ready for configuration and clearly indicate that approval is still required.
+
+**The final deliverable must be a complete, secure, scalable, premium international freelancing marketplace that is ready for real users once its external credentials, payment arrangements and production deployment have been configured and verified.**
+
+AFRO-LANCERS.COM
+
+WORK. HIRE. GROW.

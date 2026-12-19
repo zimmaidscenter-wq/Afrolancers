@@ -1,0 +1,637 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account and PII record isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-.]+$" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["freelancer", "client", "company", "admin"] },
+        "role": { "type": "string", "enum": ["user", "super_admin", "finance_admin", "support_admin", "content_admin", "moderator"] },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "aiCredits": { "type": "number" },
+        "proposalTokens": { "type": "number" },
+        "lastMonthlyTokenGrantAt": { "type": "string", "format": "date-time" },
+        "lastRefundProposalId": { "type": "string", "maxLength": 128 },
+        "premiumVerificationPaid": { "type": "boolean" },
+        "corporatePackageId": { "type": "string", "maxLength": 64 },
+        "subscriptionPlanId": { "type": "string", "maxLength": 64 },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "trial", "cancelled", "expired"] },
+        "notificationPrefs": { "type": "object" },
+        "termsAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "username", "accountType", "role", "verified", "suspended", "aiCredits", "termsAccepted", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public directory profile for freelancers, clients, and companies with zero private PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountType": { "type": "string", "enum": ["freelancer", "client", "company"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "headline": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "languages": { "type": "array" },
+        "skills": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "hourlyRate": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "availabilityStatus": { "type": "string", "enum": ["available", "busy", "unavailable"] },
+        "education": { "type": "string", "maxLength": 1000 },
+        "certifications": { "type": "array" },
+        "employmentHistory": { "type": "array" },
+        "portfolioItems": { "type": "array" },
+        "portfolioPromoted": { "type": "boolean" },
+        "companyWebsite": { "type": "string", "maxLength": 300 },
+        "industry": { "type": "string", "maxLength": 100 },
+        "verified": { "type": "boolean" },
+        "achievementTier": { "type": "string", "enum": ["Standard", "Rising Talent", "Top Rated", "Elite Pro"] },
+        "featured": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "completedProjects": { "type": "number" },
+        "responseTimeHours": { "type": "number" },
+        "profileCompletion": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "hidden", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "accountType", "displayName", "username", "country", "status", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Marketplace category and subcategories managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "iconName": { "type": "string", "maxLength": 40 },
+        "subcategories": { "type": "array" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "JobPosting": {
+      "title": "JobPosting",
+      "description": "Client job posting in the Job Marketplace.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subcategory": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 8000 },
+        "requiredSkills": { "type": "array" },
+        "experienceLevel": { "type": "string", "enum": ["entry", "intermediate", "expert"] },
+        "jobType": { "type": "string", "enum": ["fixed", "hourly", "contract"] },
+        "duration": { "type": "string", "maxLength": 60 },
+        "locationType": { "type": "string", "enum": ["remote", "onsite", "hybrid"] },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "budgetMin": { "type": "number" },
+        "budgetMax": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "freelancersNeeded": { "type": "number" },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "published", "paused", "closed", "in_progress", "completed"] },
+        "proposalCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientName", "title", "category", "description", "jobType", "budgetMin", "budgetMax", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Freelancer bid/proposal on a job posting.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerName": { "type": "string", "maxLength": 120 },
+        "freelancerHeadline": { "type": "string", "maxLength": 160 },
+        "coverLetter": { "type": "string", "minLength": 10, "maxLength": 6000 },
+        "proposedAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "deliveryDays": { "type": "number" },
+        "sampleLinks": { "type": "array" },
+        "aiGenerated": { "type": "boolean" },
+        "tokenCost": { "type": "number" },
+        "invited": { "type": "boolean" },
+        "tokensRefunded": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["submitted", "viewed", "shortlisted", "interviewing", "accepted", "rejected", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "clientId", "freelancerId", "coverLetter", "proposedAmount", "currency", "deliveryDays", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceListing": {
+      "title": "ServiceListing",
+      "description": "Fiverr-style freelance gig with Basic, Standard, and Premium packages.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 6000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "skills": { "type": "array" },
+        "tags": { "type": "array" },
+        "startingPrice": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "deliveryDays": { "type": "number" },
+        "revisions": { "type": "number" },
+        "packages": { "type": "array" },
+        "faqs": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "sponsored": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "orderCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["published", "paused", "draft"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "title", "category", "description", "startingPrice", "currency", "deliveryDays", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Order placed by a client for a freelance service package.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "serviceTitle": { "type": "string", "maxLength": 160 },
+        "packageTier": { "type": "string", "enum": ["Basic", "Standard", "Premium"] },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "buyerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "netSellerAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "requirements": { "type": "string", "maxLength": 3000 },
+        "deliverableNote": { "type": "string", "maxLength": 3000 },
+        "deliverableUrl": { "type": "string", "maxLength": 500 },
+        "revisionNote": { "type": "string", "maxLength": 2000 },
+        "paymentProvider": { "type": "string", "maxLength": 40 },
+        "paymentReference": { "type": "string", "maxLength": 160 },
+        "paymentStatus": { "type": "string", "enum": ["pending_payment", "paid", "refunded"] },
+        "status": { "type": "string", "enum": ["awaiting_payment", "in_progress", "delivered", "revision_requested", "completed", "disputed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "packageTier", "sellerId", "buyerId", "amount", "currency", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Active project workspace created when a proposal is accepted.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "maxLength": 128 },
+        "proposalId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "freelancerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerName": { "type": "string", "maxLength": 120 },
+        "budget": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "status": { "type": "string", "enum": ["active", "completed", "disputed", "cancelled"] },
+        "progressPercent": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "clientId", "freelancerId", "budget", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Project milestone under /projects/{projectId}/milestones/{milestoneId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["pending", "funded", "in_progress", "submitted", "approved", "released", "disputed"] },
+        "deliverableSummary": { "type": "string", "maxLength": 2000 },
+        "deliverableUrl": { "type": "string", "maxLength": 500 },
+        "revisionFeedback": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "amount", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "ProjectTask": {
+      "title": "ProjectTask",
+      "description": "Task item under /projects/{projectId}/tasks/{taskId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "assignedTo": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "completed", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one or project conversation between two participants.",
+      "type": "object",
+      "properties": {
+        "participantA": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantAName": { "type": "string", "maxLength": 120 },
+        "participantB": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "participantBName": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "reported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantA", "participantB", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message inside /conversations/{conversationId}/messages/{messageId}.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "translatedBody": { "type": "string", "maxLength": 4000 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "body", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified project or service order review.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 120 },
+        "referenceType": { "type": "string", "enum": ["project", "service_order"] },
+        "referenceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "communication": { "type": "number" },
+        "quality": { "type": "number" },
+        "professionalism": { "type": "number" },
+        "timeliness": { "type": "number" },
+        "overall": { "type": "number" },
+        "comment": { "type": "string", "minLength": 4, "maxLength": 2000 },
+        "sellerResponse": { "type": "string", "maxLength": 2000 },
+        "verified": { "type": "boolean" },
+        "flagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "reviewerId", "referenceType", "referenceId", "overall", "comment", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial transaction and invoice record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "counterpartyId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["milestone", "service_order", "subscription", "featured_listing", "ai_credits", "proposal_tokens", "corporate_package", "verification_service", "portfolio_promotion", "withdrawal", "refund", "ad_campaign"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "netAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "provider": { "type": "string", "enum": ["paynow", "paypal", "stripe", "paystack", "flutterwave", "dpo", "adyen", "dlocal", "razorpay", "xendit", "airwallex", "pesapal", "pesepay"] },
+        "providerTxId": { "type": "string", "maxLength": 200 },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "verified", "failed", "refunded"] },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "currency", "provider", "idempotencyKey", "status", "invoiceNumber", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Freelancer payout withdrawal request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "method": { "type": "string", "maxLength": 60 },
+        "accountDetails": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "paid", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amount", "currency", "method", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "maxLength": 40 },
+        "link": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "awaiting_user", "resolved", "closed"] },
+        "adminReply": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subject", "category", "priority", "description", "status", "createdAt", "updatedAt"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Project or service order dispute for admin mediation.",
+      "type": "object",
+      "properties": {
+        "referenceType": { "type": "string", "enum": ["project", "service_order"] },
+        "referenceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "openerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "respondentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "aiSummary": { "type": "string", "maxLength": 4000 },
+        "resolutionNote": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceType", "referenceId", "openerId", "respondentId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "SEO-optimized editorial blog article.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "excerpt": { "type": "string", "maxLength": 400 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array" },
+        "metaTitle": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["draft", "published", "scheduled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "category", "content", "status", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Sponsored advertising space and campaign tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "advertiserName": { "type": "string", "maxLength": 120 },
+        "advertiserId": { "type": "string", "maxLength": 128 },
+        "placement": { "type": "string", "enum": ["homepage_banner", "marketplace_sidebar", "category_spotlight"] },
+        "targetUrl": { "type": "string", "maxLength": 400 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "impressions": { "type": "number" },
+        "clicks": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "paused", "ended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "advertiserName", "placement", "status", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon managed by admin.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discountPercent": { "type": "number" },
+        "active": { "type": "boolean" },
+        "maxUses": { "type": "number" },
+        "usedCount": { "type": "number" },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountPercent", "active", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Admin-managed public platform settings, pricing, monetisation, CMS, and SEO.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 80 },
+        "data": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "data", "updatedAt"]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Security and audit event log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "severity": { "type": "string", "enum": ["info", "warning", "high", "critical"] },
+        "detail": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventType", "severity", "detail", "createdAt"]
+    },
+    "TokenTransaction": {
+      "title": "TokenTransaction",
+      "description": "Audit ledger tracking separate Proposal Token and AI Credit balance changes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "creditType": { "type": "string", "enum": ["proposal_tokens", "ai_credits"] },
+        "action": { "type": "string", "enum": ["registration_bonus", "monthly_allocation", "job_application", "job_refund", "purchase", "ai_usage", "admin_grant", "award"] },
+        "delta": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "creditType", "action", "delta", "balanceAfter", "note", "createdAt"]
+    },
+    "JobInvitation": {
+      "title": "JobInvitation",
+      "description": "Client invitation to a freelancer allowing 0 Proposal Token response.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "freelancerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "freelancerName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "clientId", "clientName", "freelancerId", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records isolated to owner and admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Admin RBAC registry."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publicly searchable freelancer, client, and company profiles."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace categories and subcategories."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPosting" },
+      "description": "Job postings in the Job Marketplace."
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Freelancer proposals submitted to jobs."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceListing" },
+      "description": "Freelancer service listings (gigs) with packages."
+    },
+    "/serviceOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "Orders for service packages."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Project workspaces."
+    },
+    "/projects/{projectId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Project milestones guarded by parent project membership."
+    },
+    "/projects/{projectId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/ProjectTask" },
+      "description": "Project tasks guarded by parent project membership."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Internal messaging threads."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages within a conversation guarded by participant check."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified reviews and ratings."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Financial ledger transactions."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Freelancer withdrawal requests."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support tickets."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/Dispute" },
+      "description": "Project and order disputes."
+    },
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Blog articles."
+    },
+    "/adCampaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Advertising campaigns."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional discount coupons."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Admin-managed platform settings, pricing, monetisation, CMS, and SEO."
+    },
+    "/securityEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/SecurityEvent" },
+      "description": "Security and audit event logs."
+    },
+    "/tokenTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/TokenTransaction" },
+      "description": "Separate Proposal Token and AI Credit transaction ledger."
+    },
+    "/jobInvitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/JobInvitation" },
+      "description": "Client invitations allowing zero-token freelancer responses."
+    }
+  }
+}
